@@ -8,7 +8,7 @@ from torch import Tensor
 from torch.distributed import ProcessGroup
 from torch.distributed.tensor import DTensor
 from torch.optim.optimizer import Optimizer, ParamsT
-from typing import Callable, Generator, List, Optional
+from typing import Callable, Generator, List, Optional, Protocol
 
 from .newton_schulz_triton import (
     TRITON_AVAILABLE,
@@ -44,6 +44,130 @@ _LOCAL_SHARD_INFO = ShardInfo(
     device_rank=0,
     world_size=1,
 )
+
+NATIVE_MATRIX_LAYOUT = "native"
+W13_BLOCK32_MATRIX_LAYOUT = "w13_block32"
+
+
+class PreparedMatrixLayoutHandler(Protocol):
+    """Optimizer-local bridge from physical storage to prepared logical U.
+
+    Implementations may live in a consumer repository. DION owns the
+    communication and orthogonalization schedule; the handler owns only the
+    physical layout boundary before and after it.
+    """
+
+    def prepare_stacked_update(
+        self,
+        G: List[Tensor],
+        M: List[Tensor],
+        momentum: Tensor,
+        nesterov: bool,
+        output_layers: int,
+    ) -> Tensor: ...
+
+    def logical_comm_dim(
+        self,
+        physical_shard_dim: Optional[int],
+        physical_ndim: int,
+    ) -> Optional[int]: ...
+
+    def apply_stacked_update(
+        self,
+        X: List[Tensor],
+        U: Tensor,
+        base_lr: Tensor,
+        adjusted_lr: Tensor,
+        weight_decay: Tensor,
+        cautious_wd: bool,
+    ) -> None: ...
+
+
+def _validate_matrix_layout(matrix_layout: str) -> None:
+    if matrix_layout not in (NATIVE_MATRIX_LAYOUT, W13_BLOCK32_MATRIX_LAYOUT):
+        raise ValueError(f"Unsupported matrix layout: {matrix_layout!r}")
+
+
+def _validate_w13_block32_shape(shape: torch.Size) -> None:
+    if len(shape) < 5 or shape[-3] != 2 or shape[-2] != 32:
+        raise ValueError(
+            "w13_block32 tensors must end in [E,F/32,2,32,D], "
+            f"got {tuple(shape)}"
+        )
+
+
+def w13_block32_to_logical_matrices(X: Tensor) -> Tensor:
+    """Turn physical W13 storage into a batch of logical W1/W3 matrices.
+
+    ``[...,E,B,2,32,D]`` becomes ``[...,E,2,B*32,D]`` and is flattened
+    across its batch dimensions to ``[-1,F,D]``. The copy is temporary:
+    persistent parameters and optimizer state stay in physical block order.
+    """
+
+    _validate_w13_block32_shape(X.shape)
+    prefix_ndim = X.ndim - 5
+    experts, blocks, _, block_size, model_dim = X.shape[-5:]
+    physical_to_logical = (
+        *range(prefix_ndim),
+        prefix_ndim,
+        prefix_ndim + 2,
+        prefix_ndim + 1,
+        prefix_ndim + 3,
+        prefix_ndim + 4,
+    )
+    return X.permute(physical_to_logical).reshape(
+        -1,
+        blocks * block_size,
+        model_dim,
+    )
+
+
+def logical_matrices_to_w13_block32(
+    X: Tensor,
+    physical_shape: torch.Size,
+) -> Tensor:
+    """Inverse of :func:`w13_block32_to_logical_matrices`."""
+
+    _validate_w13_block32_shape(physical_shape)
+    prefix = physical_shape[:-5]
+    experts, blocks, projections, block_size, model_dim = physical_shape[-5:]
+    logical = X.reshape(
+        *prefix,
+        experts,
+        projections,
+        blocks,
+        block_size,
+        model_dim,
+    )
+    prefix_ndim = len(prefix)
+    logical_to_physical = (
+        *range(prefix_ndim),
+        prefix_ndim,
+        prefix_ndim + 2,
+        prefix_ndim + 1,
+        prefix_ndim + 3,
+        prefix_ndim + 4,
+    )
+    return logical.permute(logical_to_physical).reshape(physical_shape)
+
+
+def logical_matrix_shape(
+    param_shape: torch.Size,
+    *,
+    flatten: bool,
+    matrix_layout: str,
+) -> tuple[int, int]:
+    """Return the matrix dimensions seen by orthogonalization and LR scaling."""
+
+    _validate_matrix_layout(matrix_layout)
+    if matrix_layout == W13_BLOCK32_MATRIX_LAYOUT:
+        if flatten:
+            raise ValueError("w13_block32 requires flatten=False")
+        _validate_w13_block32_shape(param_shape)
+        return param_shape[-4] * param_shape[-2], param_shape[-1]
+    if flatten:
+        return param_shape[0], math.prod(param_shape[1:])
+    return param_shape[-2], param_shape[-1]
 
 
 class DistributedOrthoBase(Optimizer):
@@ -183,9 +307,18 @@ class DistributedOrthoBase(Optimizer):
             if p.is_shard() and param.device_mesh.size(i) > 1
         ]
 
+        matrix_layout = group.get("matrix_layout", NATIVE_MATRIX_LAYOUT)
+        _validate_matrix_layout(matrix_layout)
         is_batch_sharded = False
         if not group["flatten"]:
-            matrix_dims = {param.ndim - 1, param.ndim - 2}
+            if matrix_layout == W13_BLOCK32_MATRIX_LAYOUT:
+                _validate_w13_block32_shape(param.shape)
+                # Physical dim 1 is the logical F-row block axis and physical
+                # dim 4 is logical D. Both are Muon matrix dimensions even
+                # though only D is one of the tensor's final two dimensions.
+                matrix_dims = {param.ndim - 4, param.ndim - 1}
+            else:
+                matrix_dims = {param.ndim - 1, param.ndim - 2}
             is_batch_sharded = any(
                 p.dim not in matrix_dims for _, p in shard_placements
             )
@@ -211,13 +344,15 @@ class DistributedOrthoBase(Optimizer):
 
         sharded_mesh_dim, shard_placement = shard_placements[0]
         mesh = param.device_mesh
+        shard_dim = shard_placement.dim % param.ndim
+        world_size = mesh.size(sharded_mesh_dim)
         return ShardInfo(
             is_batch_sharded=is_batch_sharded,
             is_matrix_sharded=True,
-            sharded_tensor_dim=shard_placement.dim,
+            sharded_tensor_dim=shard_dim,
             process_group=mesh.get_group(sharded_mesh_dim),
             device_rank=mesh.get_local_rank(sharded_mesh_dim),
-            world_size=mesh.size(sharded_mesh_dim),
+            world_size=world_size,
         )
 
     def _create_ortho_tasks(
@@ -281,6 +416,121 @@ class DistributedOrthoBase(Optimizer):
             )
 
 
+def prepared_megabatch_orthogonalize_async(
+    U_stacked: Tensor,
+    *,
+    actual_count: int,
+    comm_dim: Optional[int],
+    device_rank: int,
+    world_size: int,
+    process_group: Optional[ProcessGroup],
+    newton_schulz_func: Callable,
+    flatten: bool,
+    epsilon: Tensor,
+) -> Generator[None, None, Tensor]:
+    """Orthogonalize an already-stacked batch of logical matrices.
+
+    ``U_stacked`` is prepared directly in the layout consumed by
+    Newton–Schulz. Its leading dimension may include zero padding for the
+    distributed matrix assignment. Unlike :func:`megabatch_orthogonalize_async`,
+    this path never stacks a physical tensor list or applies a layout adapter.
+    """
+
+    if U_stacked.ndim < 3:
+        raise ValueError("prepared Muon updates must have at least three dimensions")
+    if actual_count <= 0 or actual_count > U_stacked.shape[0]:
+        raise ValueError(
+            "actual_count must select a non-empty prefix of U_stacked, got "
+            f"actual_count={actual_count}, shape={tuple(U_stacked.shape)}"
+        )
+
+    total_count = U_stacked.shape[0]
+    distributed = process_group is not None and (
+        actual_count > 1 or comm_dim is not None
+    )
+    if distributed:
+        if total_count % world_size:
+            raise ValueError(
+                "prepared leading dimension must be divisible by world_size, "
+                f"got {total_count} and {world_size}"
+            )
+        per_rank = total_count // world_size
+    elif total_count != actual_count:
+        raise ValueError("single-rank prepared updates must not contain padding")
+
+    if comm_dim is not None and process_group is not None:
+        input_chunks = [
+            U_stacked[r * per_rank : (r + 1) * per_rank]
+            for r in range(world_size)
+        ]
+        output_chunks = [torch.empty_like(chunk) for chunk in input_chunks]
+        work = dist.all_to_all(
+            output_chunks,
+            input_chunks,
+            group=process_group,
+            async_op=True,
+        )
+        yield
+        work.wait()
+
+        full_matrices = torch.cat(output_chunks, dim=comm_dim)
+        full_matrices = muon_update_newton_schulz(
+            full_matrices,
+            newton_schulz_func=newton_schulz_func,
+            flatten=flatten,
+            epsilon=epsilon,
+            matrix_layout=NATIVE_MATRIX_LAYOUT,
+        )
+        split_chunks = [
+            shard.contiguous()
+            for shard in torch.tensor_split(
+                full_matrices,
+                world_size,
+                dim=comm_dim,
+            )
+        ]
+        recv_chunks = [torch.empty_like(chunk) for chunk in split_chunks]
+        work = dist.all_to_all(
+            recv_chunks,
+            split_chunks,
+            group=process_group,
+            async_op=True,
+        )
+        yield
+        work.wait()
+        return torch.cat(recv_chunks, dim=0)[:actual_count]
+
+    if actual_count > 1 and process_group is not None:
+        start = device_rank * per_rank
+        my_matrices = U_stacked[start : start + per_rank]
+        my_matrices = muon_update_newton_schulz(
+            my_matrices,
+            newton_schulz_func=newton_schulz_func,
+            flatten=flatten,
+            epsilon=epsilon,
+            matrix_layout=NATIVE_MATRIX_LAYOUT,
+        )
+        all_chunks = [torch.empty_like(my_matrices) for _ in range(world_size)]
+        work = dist.all_gather(
+            all_chunks,
+            my_matrices.contiguous(),
+            group=process_group,
+            async_op=True,
+        )
+        yield
+        work.wait()
+        return torch.cat(all_chunks, dim=0)[:actual_count]
+
+    result = muon_update_newton_schulz(
+        U_stacked[:actual_count],
+        newton_schulz_func=newton_schulz_func,
+        flatten=flatten,
+        epsilon=epsilon,
+        matrix_layout=NATIVE_MATRIX_LAYOUT,
+    )
+    return result.reshape(U_stacked[:actual_count].shape)
+
+
 def megabatch_orthogonalize_async(
     U: List[Tensor],
     comm_dim: Optional[int],
@@ -290,6 +540,7 @@ def megabatch_orthogonalize_async(
     newton_schulz_func: Callable,
     flatten: bool,
     epsilon: Tensor,
+    matrix_layout: str = NATIVE_MATRIX_LAYOUT,
 ) -> Generator[None, None, List[Tensor]]:
     """
     Shared megabatch communication + Newton-Schulz orthogonalization.
@@ -343,6 +594,7 @@ def megabatch_orthogonalize_async(
             newton_schulz_func=newton_schulz_func,
             flatten=flatten,
             epsilon=epsilon,
+            matrix_layout=matrix_layout,
         )
 
         split_chunks = [
@@ -357,7 +609,11 @@ def megabatch_orthogonalize_async(
         yield
         work.wait()
 
-        result = [recv_chunks[r][i] for r in range(world_size) for i in range(per_rank)]
+        result = [
+            recv_chunks[r][i]
+            for r in range(world_size)
+            for i in range(per_rank)
+        ]
         return result[:N]
 
     elif N > 1 and process_group is not None:
@@ -369,6 +625,7 @@ def megabatch_orthogonalize_async(
             newton_schulz_func=newton_schulz_func,
             flatten=flatten,
             epsilon=epsilon,
+            matrix_layout=matrix_layout,
         )
 
         all_chunks = [torch.empty_like(my_matrices) for _ in range(world_size)]
@@ -388,6 +645,7 @@ def megabatch_orthogonalize_async(
                 newton_schulz_func=newton_schulz_func,
                 flatten=flatten,
                 epsilon=epsilon,
+                matrix_layout=matrix_layout,
             )
         ]
 
@@ -399,6 +657,7 @@ def megabatch_orthogonalize_async(
             newton_schulz_func=newton_schulz_func,
             flatten=flatten,
             epsilon=epsilon,
+            matrix_layout=matrix_layout,
         )
         return [stacked[i] for i in range(N)]
 
@@ -408,11 +667,19 @@ def muon_update_newton_schulz(
     newton_schulz_func: Callable,
     flatten: bool,
     epsilon: Tensor,
+    matrix_layout: str = NATIVE_MATRIX_LAYOUT,
 ) -> Tensor:
     """
     Flatten the input tensor if needed and call the Newton-Schulz function.
     """
     original_shape = X.shape
+    if matrix_layout == W13_BLOCK32_MATRIX_LAYOUT:
+        if flatten:
+            raise ValueError("w13_block32 requires flatten=False")
+        logical_X = w13_block32_to_logical_matrices(X)
+        logical_X = newton_schulz_func(logical_X, epsilon=epsilon)
+        return logical_matrices_to_w13_block32(logical_X, original_shape)
+    _validate_matrix_layout(matrix_layout)
     if flatten and X.ndim >= 3:
         X = X.flatten(start_dim=1)
     elif X.ndim >= 4:
@@ -421,32 +688,47 @@ def muon_update_newton_schulz(
     return newton_schulz_func(X, epsilon=epsilon).reshape(original_shape)
 
 
-def adjust_lr_rms_norm(lr, param_shape, flatten):
+def adjust_lr_rms_norm(
+    lr,
+    param_shape,
+    flatten,
+    matrix_layout: str = NATIVE_MATRIX_LAYOUT,
+):
     """Adjust learning rate for constant element-wise RMS norm."""
-    if flatten:
-        fan_out = param_shape[0]
-        fan_in = math.prod(param_shape[1:])
-    else:
-        fan_out, fan_in = param_shape[-2:]
+    fan_out, fan_in = logical_matrix_shape(
+        param_shape,
+        flatten=flatten,
+        matrix_layout=matrix_layout,
+    )
     adjusted_ratio = 0.2 * math.sqrt(max(fan_out, fan_in))
     return lr * adjusted_ratio
 
 
-def adjust_lr_spectral_norm(lr, param_shape, flatten):
+def adjust_lr_spectral_norm(
+    lr,
+    param_shape,
+    flatten,
+    matrix_layout: str = NATIVE_MATRIX_LAYOUT,
+):
     """Adjust from spectral norm 1 to RMS operator norm 1."""
-    if flatten:
-        fan_out = param_shape[0]
-        fan_in = math.prod(param_shape[1:])
-    else:
-        fan_out, fan_in = param_shape[-2:]
+    fan_out, fan_in = logical_matrix_shape(
+        param_shape,
+        flatten=flatten,
+        matrix_layout=matrix_layout,
+    )
     return lr * math.sqrt(fan_out / fan_in)
 
 
-def adjust_lr_keller_muon(lr, param_shape, flatten):
+def adjust_lr_keller_muon(
+    lr,
+    param_shape,
+    flatten,
+    matrix_layout: str = NATIVE_MATRIX_LAYOUT,
+):
     """Keller Muon LR scaling used by the Trinity large MuonMS path."""
-    if flatten:
-        fan_out = param_shape[0]
-        fan_in = math.prod(param_shape[1:])
-    else:
-        fan_out, fan_in = param_shape[-2:]
+    fan_out, fan_in = logical_matrix_shape(
+        param_shape,
+        flatten=flatten,
+        matrix_layout=matrix_layout,
+    )
     return lr * max(1, fan_out / fan_in) ** 0.5

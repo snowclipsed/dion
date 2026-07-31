@@ -8,8 +8,12 @@ from typing import Callable, Generator, List, Optional, Tuple
 
 from .megabatch_base import (
     DistributedOrthoBase,
+    NATIVE_MATRIX_LAYOUT,
     ShardInfo,
+    W13_BLOCK32_MATRIX_LAYOUT,
     megabatch_orthogonalize_async,
+    logical_matrices_to_w13_block32,
+    w13_block32_to_logical_matrices,
     adjust_lr_spectral_norm,
     adjust_lr_rms_norm,
 )
@@ -147,6 +151,7 @@ class NorMuon(DistributedOrthoBase):
                 epsilon=torch.tensor(group["epsilon"]),
                 nesterov=group["nesterov"],
                 flatten=group["flatten"],
+                matrix_layout=group.get("matrix_layout", NATIVE_MATRIX_LAYOUT),
                 adjust_lr=group["adjust_lr"],
                 newton_schulz_func=self._newton_schulz_func,
                 cautious_wd=group["cautious_wd"],
@@ -195,6 +200,7 @@ def normuon_update_megabatch_async(
     epsilon: Tensor,
     nesterov: bool,
     flatten: bool,
+    matrix_layout: str,
     adjust_lr: Optional[str],
     device_rank: int,
     world_size: int,
@@ -228,13 +234,37 @@ def normuon_update_megabatch_async(
         newton_schulz_func=newton_schulz_func,
         flatten=flatten,
         epsilon=epsilon,
+        matrix_layout=matrix_layout,
     )
 
     # NorMuon normalization using stacked tensors for fewer kernel launches
     V_local = to_local(V)
     U_stacked = torch.stack(U)
     V_stacked = torch.stack(V_local)
-    U_stacked, V_stacked = normuon_normalization_stacked(U_stacked, V_stacked, muon_beta2)
+    if matrix_layout == W13_BLOCK32_MATRIX_LAYOUT:
+        physical_u_shape = U_stacked.shape
+        physical_v_shape = V_stacked.shape
+        U_stacked = w13_block32_to_logical_matrices(U_stacked)
+        V_stacked = w13_block32_to_logical_matrices(V_stacked)
+        U_stacked, V_stacked = normuon_normalization_stacked(
+            U_stacked,
+            V_stacked,
+            muon_beta2,
+        )
+        U_stacked = logical_matrices_to_w13_block32(
+            U_stacked,
+            physical_u_shape,
+        )
+        V_stacked = logical_matrices_to_w13_block32(
+            V_stacked,
+            physical_v_shape,
+        )
+    else:
+        U_stacked, V_stacked = normuon_normalization_stacked(
+            U_stacked,
+            V_stacked,
+            muon_beta2,
+        )
     for i in range(N):
         V_local[i].copy_(V_stacked[i])
     U = [U_stacked[i] for i in range(N)]
@@ -243,9 +273,19 @@ def normuon_update_megabatch_async(
     if adjust_lr is None:
         adjusted_lr = lr
     elif adjust_lr == "spectral_norm":
-        adjusted_lr = adjust_lr_spectral_norm(lr, X[0].shape, flatten=flatten)
+        adjusted_lr = adjust_lr_spectral_norm(
+            lr,
+            X[0].shape,
+            flatten=flatten,
+            matrix_layout=matrix_layout,
+        )
     elif adjust_lr == "rms_norm":
-        adjusted_lr = adjust_lr_rms_norm(lr, X[0].shape, flatten=flatten)
+        adjusted_lr = adjust_lr_rms_norm(
+            lr,
+            X[0].shape,
+            flatten=flatten,
+            matrix_layout=matrix_layout,
+        )
     else:
         raise ValueError(f"Unknown adjust_lr value: {adjust_lr}")
 

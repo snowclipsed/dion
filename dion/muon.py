@@ -8,7 +8,10 @@ from typing import Callable, Generator, List, Optional, Tuple
 
 from .megabatch_base import (
     DistributedOrthoBase,
+    NATIVE_MATRIX_LAYOUT,
+    PreparedMatrixLayoutHandler,
     megabatch_orthogonalize_async,
+    prepared_megabatch_orthogonalize_async,
     muon_update_newton_schulz,
     adjust_lr_spectral_norm,
     adjust_lr_rms_norm,
@@ -67,6 +70,9 @@ class Muon(DistributedOrthoBase):
         use_triton: bool = False,
         use_polar_express: bool = True,
         newton_schulz_func: Optional[Callable] = None,
+        matrix_layout_handlers: Optional[
+            dict[str, PreparedMatrixLayoutHandler]
+        ] = None,
     ):
         if lr < 0.0:
             raise ValueError(f"Invalid learning rate: {lr}")
@@ -100,6 +106,7 @@ class Muon(DistributedOrthoBase):
             use_polar_express=use_polar_express,
             newton_schulz_func=newton_schulz_func,
         )
+        self._matrix_layout_handlers = dict(matrix_layout_handlers or {})
 
     def _create_ortho_tasks(
         self, param_groups: List[dict]
@@ -125,9 +132,13 @@ class Muon(DistributedOrthoBase):
                 epsilon=torch.tensor(group["epsilon"]),
                 nesterov=group["nesterov"],
                 flatten=group["flatten"],
+                matrix_layout=group.get("matrix_layout", NATIVE_MATRIX_LAYOUT),
                 adjust_lr=group["adjust_lr"],
                 newton_schulz_func=self._newton_schulz_func,
                 cautious_wd=group["cautious_wd"],
+                matrix_layout_handler=self._matrix_layout_handlers.get(
+                    group.get("matrix_layout", NATIVE_MATRIX_LAYOUT)
+                ),
             )
 
             # Bucket for mega-batching: params must share local shape AND
@@ -173,6 +184,7 @@ def muon_update_megabatch_async(
     epsilon: Tensor,
     nesterov: bool,
     flatten: bool,
+    matrix_layout: str,
     adjust_lr: Optional[str],
     device_rank: int,
     world_size: int,
@@ -180,6 +192,7 @@ def muon_update_megabatch_async(
     process_group: Optional[ProcessGroup] = None,
     newton_schulz_func: Optional[Callable] = None,
     cautious_wd: bool = False,
+    matrix_layout_handler: Optional[PreparedMatrixLayoutHandler] = None,
 ) -> Generator[None, None, None]:
     """
     Mega-batched Muon update: processes ALL same-shape parameters in one
@@ -188,47 +201,104 @@ def muon_update_megabatch_async(
     N = len(X)
     assert N == len(G) == len(M)
 
-    # Pre-orthogonalize: update momentum
-    U = muon_update_pre_orthogonalize(
-        G=to_local(G), M=to_local(M), momentum=momentum, nesterov=nesterov,
-    )
-
-    # Convert shard_dim to negative for comm_dim
-    comm_dim = (shard_dim - X[0].ndim) if shard_dim is not None else None
-
-    # Orthogonalize via shared megabatch communication
-    U = yield from megabatch_orthogonalize_async(
-        U,
-        comm_dim=comm_dim,
-        device_rank=device_rank,
-        world_size=world_size,
-        process_group=process_group,
-        newton_schulz_func=newton_schulz_func,
-        flatten=flatten,
-        epsilon=epsilon,
-    )
+    if matrix_layout_handler is None:
+        # Generic path: prepare physical tensors, then adapt around NS.
+        U = muon_update_pre_orthogonalize(
+            G=to_local(G), M=to_local(M), momentum=momentum, nesterov=nesterov,
+        )
+        comm_dim = (shard_dim - X[0].ndim) if shard_dim is not None else None
+        U = yield from megabatch_orthogonalize_async(
+            U,
+            comm_dim=comm_dim,
+            device_rank=device_rank,
+            world_size=world_size,
+            process_group=process_group,
+            newton_schulz_func=newton_schulz_func,
+            flatten=flatten,
+            epsilon=epsilon,
+            matrix_layout=matrix_layout,
+        )
+        prepared_U = None
+    else:
+        # Prepared path: emit logical NS input directly into one allocation.
+        logical_comm_dim = matrix_layout_handler.logical_comm_dim(
+            shard_dim,
+            X[0].ndim,
+        )
+        distributed = process_group is not None and (
+            N > 1 or logical_comm_dim is not None
+        )
+        if distributed:
+            output_layers = ((N + world_size - 1) // world_size) * world_size
+        else:
+            output_layers = N
+        prepared_U = matrix_layout_handler.prepare_stacked_update(
+            G=to_local(G),
+            M=to_local(M),
+            momentum=momentum,
+            nesterov=nesterov,
+            output_layers=output_layers,
+        )
+        prepared_U = yield from prepared_megabatch_orthogonalize_async(
+            prepared_U,
+            actual_count=N,
+            comm_dim=logical_comm_dim,
+            device_rank=device_rank,
+            world_size=world_size,
+            process_group=process_group,
+            newton_schulz_func=newton_schulz_func,
+            flatten=flatten,
+            epsilon=epsilon,
+        )
+        U = []
 
     # Compute scaled learning rate
     if adjust_lr is None:
         adjusted_lr = lr
     elif adjust_lr == "spectral_norm":
-        adjusted_lr = adjust_lr_spectral_norm(lr, X[0].shape, flatten=flatten)
+        adjusted_lr = adjust_lr_spectral_norm(
+            lr,
+            X[0].shape,
+            flatten=flatten,
+            matrix_layout=matrix_layout,
+        )
     elif adjust_lr == "rms_norm":
-        adjusted_lr = adjust_lr_rms_norm(lr, X[0].shape, flatten=flatten)
+        adjusted_lr = adjust_lr_rms_norm(
+            lr,
+            X[0].shape,
+            flatten=flatten,
+            matrix_layout=matrix_layout,
+        )
     elif adjust_lr == "keller_muon":
-        adjusted_lr = adjust_lr_keller_muon(lr, X[0].shape, flatten=flatten)
+        adjusted_lr = adjust_lr_keller_muon(
+            lr,
+            X[0].shape,
+            flatten=flatten,
+            matrix_layout=matrix_layout,
+        )
     else:
         raise ValueError(f"Unknown adjust_lr value: {adjust_lr}")
 
     # Post-orthogonalize: apply update
-    muon_update_post_orthogonalize(
-        X=to_local(X),
-        U=U,
-        base_lr=lr,
-        adjusted_lr=adjusted_lr,
-        weight_decay=weight_decay,
-        cautious_wd=cautious_wd,
-    )
+    if matrix_layout_handler is None:
+        muon_update_post_orthogonalize(
+            X=to_local(X),
+            U=U,
+            base_lr=lr,
+            adjusted_lr=adjusted_lr,
+            weight_decay=weight_decay,
+            cautious_wd=cautious_wd,
+        )
+    else:
+        assert prepared_U is not None
+        matrix_layout_handler.apply_stacked_update(
+            X=to_local(X),
+            U=prepared_U,
+            base_lr=lr,
+            adjusted_lr=adjusted_lr,
+            weight_decay=weight_decay,
+            cautious_wd=cautious_wd,
+        )
 
 
 @torch.compile(fullgraph=True)
