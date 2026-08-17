@@ -1,0 +1,6506 @@
+{
+  "environment": {
+    "compute_capability": [
+      10,
+      0
+    ],
+    "cuda": "13.0",
+    "git_revision": "c9cd88a06737781cfc13a35a1e00e68bc9151443",
+    "gpu": "NVIDIA B200",
+    "python": "3.10.12",
+    "torch": "2.13.0+cu130"
+  },
+  "results": [
+    {
+      "case": "w13_local_d4096",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        64,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 402653184,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w13-local",
+      "timings": [
+        {
+          "effective_gbps": 4223.351182232346,
+          "median_us": 572.0384120941162,
+          "p20_us": 571.8783855438232,
+          "p80_us": 572.3917007446289,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            573.2800006866455,
+            572.211217880249,
+            572.5823879241943,
+            571.999979019165,
+            572.0448017120361,
+            571.392011642456,
+            572.0384120941162,
+            572.4224090576172,
+            572.2047805786133,
+            571.3600158691406,
+            572.0191955566406,
+            572.0320224761963,
+            572.0064163208008,
+            572.3840236663818,
+            571.3856220245361
+          ]
+        },
+        {
+          "effective_gbps": 4983.792215908974,
+          "median_us": 484.75518226623535,
+          "p20_us": 484.3520164489746,
+          "p80_us": 485.4067325592041,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            485.38241386413574,
+            484.14721488952637,
+            484.75518226623535,
+            485.50400733947754,
+            484.35840606689453,
+            485.2479934692383,
+            485.58077812194824,
+            484.35840606689453,
+            484.7424030303955,
+            484.3520164489746,
+            484.3520164489746,
+            484.9535942077637,
+            484.332799911499,
+            484.9792003631592,
+            485.5616092681885
+          ]
+        },
+        {
+          "effective_gbps": 513.3794069025532,
+          "median_us": 4705.913543701172,
+          "p20_us": 4704.037170410156,
+          "p80_us": 4707.354965209961,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 4.76837158203125e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 61,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 603979776,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            4705.702209472656,
+            4708.972930908203,
+            4703.852844238281,
+            4706.054306030273,
+            4705.721664428711,
+            4706.867218017578,
+            4709.862518310547,
+            4706.886291503906,
+            4705.913543701172,
+            4707.564926147461,
+            4707.302474975586,
+            4703.456115722656,
+            4703.238296508789,
+            4704.083251953125,
+            4704.447937011719
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 2415919104,
+      "work_tile_counts": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ]
+    },
+    {
+      "case": "w2_local_d4096",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        32,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 201326592,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w2-row-major",
+      "timings": [
+        {
+          "effective_gbps": 4031.5200920288466,
+          "median_us": 299.6288061141968,
+          "p20_us": 298.88257026672363,
+          "p80_us": 305.57567596435547,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            297.93920516967773,
+            306.1568021774292,
+            299.0272045135498,
+            298.38080406188965,
+            306.38720989227295,
+            301.2608051300049,
+            299.6288061141968,
+            304.37119007110596,
+            299.00801181793213,
+            299.00801181793213,
+            305.58080673217773,
+            299.00801181793213,
+            298.18880558013916,
+            305.5743932723999,
+            305.14559745788574
+          ]
+        },
+        {
+          "effective_gbps": 5580.170209541858,
+          "median_us": 216.4736032485962,
+          "p20_us": 205.29791355133057,
+          "p80_us": 218.15680503845215,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            214.6239995956421,
+            218.31040382385254,
+            218.11840534210205,
+            205.36959171295166,
+            216.4736032485962,
+            220.36480903625488,
+            203.3600091934204,
+            215.85280895233154,
+            217.70880222320557,
+            205.0112009048462,
+            216.66560173034668,
+            217.31839179992676,
+            203.98080348968506,
+            216.2816047668457,
+            218.92480850219727
+          ]
+        },
+        {
+          "effective_gbps": 501.81238824265705,
+          "median_us": 2407.1935653686523,
+          "p20_us": 2405.5141830444336,
+          "p80_us": 2410.492172241211,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 33,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 301989888,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2404.5568466186523,
+            2406.175994873047,
+            2409.062385559082,
+            2409.414482116699,
+            2411.0912322998047,
+            2412.3199462890625,
+            2409.062385559082,
+            2404.5120239257812,
+            2403.775978088379,
+            2407.1935653686523,
+            2411.9359970092773,
+            2406.585693359375,
+            2410.3424072265625,
+            2406.649589538574,
+            2405.753517150879
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 1207959552,
+      "work_tile_counts": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4096_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        32,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 201326592,
+      "rank": 0,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 3993.223118452355,
+          "median_us": 302.5023937225342,
+          "p20_us": 301.2608051300049,
+          "p80_us": 309.57056522369385,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            304.9407958984375,
+            311.08479499816895,
+            305.7728052139282,
+            302.0672082901001,
+            310.06720066070557,
+            300.8512020111084,
+            301.2608051300049,
+            308.0127954483032,
+            302.27200984954834,
+            301.2608051300049,
+            311.0912084579468,
+            302.5023937225342,
+            300.2432107925415,
+            309.4464063644409,
+            301.8752098083496
+          ]
+        },
+        {
+          "effective_gbps": 3223.082029412877,
+          "median_us": 374.783992767334,
+          "p20_us": 360.981764793396,
+          "p80_us": 375.4444885253906,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 402653184,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            371.3088035583496,
+            375.2000093460083,
+            375.40481090545654,
+            360.2560043334961,
+            374.783992767334,
+            375.35998821258545,
+            360.65919399261475,
+            372.94719219207764,
+            375.8143901824951,
+            359.82720851898193,
+            381.54239654541016,
+            373.9648103713989,
+            361.0624074935913,
+            375.60319900512695,
+            374.7904062271118
+          ]
+        },
+        {
+          "effective_gbps": 402.9394417643251,
+          "median_us": 2997.8687286376953,
+          "p20_us": 2996.014060974121,
+          "p80_us": 3000.2432250976562,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 42,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 335544320,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2991.539192199707,
+            3001.7791748046875,
+            2995.9936141967773,
+            3000.160026550293,
+            2996.8000411987305,
+            3000.160026550293,
+            2994.816017150879,
+            2997.8687286376953,
+            3002.5279998779297,
+            2998.854446411133,
+            2999.5071411132812,
+            2996.486473083496,
+            2996.019172668457,
+            3000.5760192871094,
+            2997.235107421875
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1207959552,
+      "work_tile_counts": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4096_ef256",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        16,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 100663296,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13-fine",
+      "timings": [
+        {
+          "effective_gbps": 3332.3390329871095,
+          "median_us": 181.24799728393555,
+          "p20_us": 178.46400022506714,
+          "p80_us": 187.19359636306763,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            176.74239873886108,
+            187.19359636306763,
+            179.18720245361328,
+            181.8943977355957,
+            187.1999979019165,
+            180.39040565490723,
+            178.5856008529663,
+            183.7056040763855,
+            179.00160551071167,
+            177.97759771347046,
+            188.8319969177246,
+            187.19359636306763,
+            177.60000228881836,
+            185.5679988861084,
+            181.24799728393555
+          ]
+        },
+        {
+          "effective_gbps": 1989.9595243844178,
+          "median_us": 303.51359844207764,
+          "p20_us": 293.6639928817749,
+          "p80_us": 304.90111351013184,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 201326592,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            299.43039417266846,
+            300.8575916290283,
+            305.5936098098755,
+            294.16959285736084,
+            302.68800258636475,
+            305.56159019470215,
+            291.2192106246948,
+            303.51359844207764,
+            304.73599433898926,
+            291.64159297943115,
+            303.51359844207764,
+            305.97119331359863,
+            291.2192106246948,
+            304.12800312042236,
+            304.3263912200928
+          ]
+        },
+        {
+          "effective_gbps": 388.1937525507837,
+          "median_us": 1555.8719635009766,
+          "p20_us": 1553.0342292785645,
+          "p80_us": 1556.4838600158691,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 20,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 167772160,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1557.7152252197266,
+            1555.8719635009766,
+            1556.4800262451172,
+            1556.0768127441406,
+            1555.8719635009766,
+            1553.8175582885742,
+            1555.0463676452637,
+            1555.8719635009766,
+            1552.3839950561523,
+            1557.913589477539,
+            1556.499195098877,
+            1553.0431747436523,
+            1556.2751770019531,
+            1552.998447418213,
+            1552.3903846740723
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP256",
+      "useful_bytes": 603979776,
+      "work_tile_counts": [
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024
+      ]
+    },
+    {
+      "case": "routed_w2_fragment_d4096_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        16,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 100663296,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 3396.74754853085,
+          "median_us": 177.81120538711548,
+          "p20_us": 175.8463954925537,
+          "p80_us": 181.3222360610962,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            175.25759935379028,
+            181.28639459609985,
+            178.220796585083,
+            175.5136013031006,
+            181.24799728393555,
+            175.929594039917,
+            176.33919715881348,
+            181.46560192108154,
+            178.9952039718628,
+            174.4704008102417,
+            184.5311999320984,
+            177.81120538711548,
+            176.3327956199646,
+            181.8560004234314,
+            176.12799406051636
+          ]
+        },
+        {
+          "effective_gbps": 1991.2191419239425,
+          "median_us": 303.32159996032715,
+          "p20_us": 296.05247497558594,
+          "p80_us": 305.59998989105225,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 201326592,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            302.68800258636475,
+            302.7008056640625,
+            303.92959117889404,
+            288.8000011444092,
+            303.8975954055786,
+            305.75358867645264,
+            291.83359146118164,
+            303.32159996032715,
+            305.53600788116455,
+            289.3951892852783,
+            301.66399478912354,
+            305.56159019470215,
+            297.107195854187,
+            307.85279273986816,
+            307.2000026702881
+          ]
+        },
+        {
+          "effective_gbps": 388.24325121531695,
+          "median_us": 1555.673599243164,
+          "p20_us": 1552.309741973877,
+          "p80_us": 1557.2646141052246,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 9,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 167772160,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1553.2352447509766,
+            1557.094383239746,
+            1552.3903846740723,
+            1559.1423988342285,
+            1557.919979095459,
+            1551.9743919372559,
+            1555.4559707641602,
+            1556.544017791748,
+            1551.9871711730957,
+            1555.673599243164,
+            1557.100772857666,
+            1547.436809539795,
+            1559.3536376953125,
+            1556.486415863037,
+            1553.2032012939453
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 603979776,
+      "work_tile_counts": [
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024
+      ]
+    },
+    {
+      "case": "shared_w13_column_d4096_f128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        64,
+        128,
+        32
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 3145728,
+      "rank": 127,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 281.4314236343407,
+          "median_us": 67.06560254096985,
+          "p20_us": 62.85951852798462,
+          "p80_us": 72.22528100013733,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            57.63840079307556,
+            72.56320118904114,
+            62.87999749183655,
+            67.21919775009155,
+            72.05759882926941,
+            67.06560254096985,
+            63.82079720497131,
+            72.78079986572266,
+            62.97600269317627,
+            62.777602672576904,
+            74.97599720954895,
+            62.31039762496948,
+            67.43040084838867,
+            72.14080095291138,
+            66.37439727783203
+          ]
+        },
+        {
+          "effective_gbps": 102.6530711956848,
+          "median_us": 183.8655948638916,
+          "p20_us": 169.24160242080688,
+          "p80_us": 186.01855516433716,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 6291456,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            177.33759880065918,
+            184.35839414596558,
+            187.78239488601685,
+            167.34720468521118,
+            183.8655948638916,
+            184.85759496688843,
+            162.89279460906982,
+            185.6511950492859,
+            187.48799562454224,
+            166.4639949798584,
+            181.9264054298401,
+            187.69279718399048,
+            169.7152018547058,
+            176.08319520950317,
+            185.35679578781128
+          ]
+        },
+        {
+          "effective_gbps": 24.107314112895608,
+          "median_us": 782.9311847686768,
+          "p20_us": 778.4076690673828,
+          "p80_us": 786.0799980163574,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 5242880,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            786.4640235900879,
+            780.1663875579834,
+            780.9023857116699,
+            785.3568077087402,
+            778.6111831665039,
+            777.3632049560547,
+            785.9839916229248,
+            783.5008144378662,
+            777.5936126708984,
+            782.9311847686768,
+            784.1343879699707,
+            779.0719985961914,
+            788.2944107055664,
+            790.2207851409912,
+            774.6304035186768
+          ]
+        }
+      ],
+      "topology": "shared/FSDP128",
+      "useful_bytes": 18874368,
+      "work_tile_counts": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "case": "shared_w2_column_d4096_f256",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        32,
+        128,
+        16
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 786432,
+      "rank": 255,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 71.55973996355702,
+          "median_us": 65.939199924469,
+          "p20_us": 61.56288266181946,
+          "p80_us": 71.70432090759277,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            58.86719822883606,
+            71.34720087051392,
+            61.36320233345032,
+            65.939199924469,
+            73.67039918899536,
+            63.072001934051514,
+            67.4560010433197,
+            70.62399983406067,
+            86.95679903030396,
+            61.95840239524841,
+            73.1328010559082,
+            60.147202014923096,
+            61.61280274391174,
+            69.50399875640869,
+            64.8256003856659
+          ]
+        },
+        {
+          "effective_gbps": 26.489419201056194,
+          "median_us": 178.13119888305664,
+          "p20_us": 167.55327463150024,
+          "p80_us": 188.20095539093018,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1572864,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            185.58080196380615,
+            178.13119888305664,
+            188.03199529647827,
+            167.9487943649292,
+            177.27999687194824,
+            195.66080570220947,
+            165.97119569778442,
+            179.5904040336609,
+            192.6975965499878,
+            163.87200355529785,
+            177.38879919052124,
+            188.8767957687378,
+            161.06239557266235,
+            175.7696032524109,
+            184.4864010810852
+          ]
+        },
+        {
+          "effective_gbps": 5.997413209178203,
+          "median_us": 786.7712020874023,
+          "p20_us": 780.4774570465088,
+          "p80_us": 792.117748260498,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1310720,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            790.7519817352295,
+            786.7712020874023,
+            779.6031951904297,
+            793.228816986084,
+            791.8399810791016,
+            785.6639862060547,
+            791.6031837463379,
+            786.7904186248779,
+            780.614423751831,
+            794.5536136627197,
+            779.9295902252197,
+            775.116777420044,
+            800.2304077148438,
+            782.8159809112549,
+            783.289623260498
+          ]
+        }
+      ],
+      "topology": "shared/FSDP256",
+      "useful_bytes": 4718592,
+      "work_tile_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    {
+      "case": "mixed_w13_w2_d4096_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        48,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 301989888,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "mixed-w13-w2",
+      "timings": [
+        {
+          "effective_gbps": 4159.365373001741,
+          "median_us": 435.6287956237793,
+          "p20_us": 435.17696380615234,
+          "p80_us": 435.904016494751,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            435.81438064575195,
+            434.8031997680664,
+            435.81438064575195,
+            435.2128028869629,
+            436.2368106842041,
+            435.532808303833,
+            435.6287956237793,
+            434.7583770751953,
+            435.03360748291016,
+            435.59041023254395,
+            435.8208179473877,
+            435.64162254333496,
+            436.63997650146484,
+            435.61601638793945,
+            458.7007999420166
+          ]
+        },
+        {
+          "effective_gbps": 3566.045902822493,
+          "median_us": 508.1088066101074,
+          "p20_us": 504.39806938171387,
+          "p80_us": 510.5254554748535,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 603979776,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            508.72960090637207,
+            509.3632221221924,
+            508.1088066101074,
+            495.21918296813965,
+            511.18078231811523,
+            510.3616237640381,
+            508.89601707458496,
+            506.6751956939697,
+            506.87360763549805,
+            496.21119499206543,
+            511.5776062011719,
+            507.34081268310547,
+            496.0127830505371,
+            506.444787979126,
+            511.79518699645996
+          ]
+        },
+        {
+          "effective_gbps": 392.78231608430474,
+          "median_us": 4613.087844848633,
+          "p20_us": 4611.073150634766,
+          "p80_us": 4615.078277587891,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 44,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 503316480,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            4612.863922119141,
+            4611.078262329102,
+            4611.078262329102,
+            4610.271835327148,
+            4615.750503540039,
+            4610.726547241211,
+            4613.087844848633,
+            4615.232086181641,
+            4615.039825439453,
+            4613.094329833984,
+            4614.982223510742,
+            4612.371063232422,
+            4613.5040283203125,
+            4611.052703857422,
+            4616.032028198242
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1811939328,
+      "work_tile_counts": [
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072
+      ]
+    },
+    {
+      "case": "w13_local_d4352",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        68,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 454557696,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w13-local",
+      "timings": [
+        {
+          "effective_gbps": 4181.19932246704,
+          "median_us": 652.288007736206,
+          "p20_us": 651.8028736114502,
+          "p80_us": 653.113603591919,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            652.2816181182861,
+            651.2959957122803,
+            652.6912212371826,
+            652.288007736206,
+            653.1712055206299,
+            653.113603591919,
+            651.475191116333,
+            651.8976211547852,
+            653.5168170928955,
+            652.8512001037598,
+            651.8847942352295,
+            653.113603591919,
+            652.6976108551025,
+            651.8911838531494,
+            651.475191116333
+          ]
+        },
+        {
+          "effective_gbps": 4959.705618476343,
+          "median_us": 549.9008178710938,
+          "p20_us": 549.6524620056152,
+          "p80_us": 550.0864028930664,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            549.2735862731934,
+            549.235200881958,
+            550.0864028930664,
+            549.2735862731934,
+            549.8879909515381,
+            550.713586807251,
+            549.9072074890137,
+            550.0864028930664,
+            550.0736236572266,
+            549.9263763427734,
+            550.713586807251,
+            549.7471809387207,
+            549.8688220977783,
+            549.9008178710938,
+            549.9008178710938
+          ]
+        },
+        {
+          "effective_gbps": 515.9674633640166,
+          "median_us": 5285.887908935547,
+          "p20_us": 5283.2000732421875,
+          "p80_us": 5288.561935424805,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 78,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 681836544,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            5280.979156494141,
+            5280.780792236328,
+            5285.491180419922,
+            5289.350509643555,
+            5288.364791870117,
+            5285.887908935547,
+            5290.40641784668,
+            5285.081481933594,
+            5287.929534912109,
+            5289.587020874023,
+            5285.53581237793,
+            5283.660888671875,
+            5287.724685668945,
+            5286.521530151367,
+            5281.3568115234375
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 2727346176,
+      "work_tile_counts": [
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624
+      ]
+    },
+    {
+      "case": "w2_local_d4352",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        34,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 227278848,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w2-row-major",
+      "timings": [
+        {
+          "effective_gbps": 4097.417669196174,
+          "median_us": 332.81280994415283,
+          "p20_us": 330.50623893737793,
+          "p80_us": 336.6771125793457,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            330.5408000946045,
+            337.337589263916,
+            330.950403213501,
+            330.55360317230225,
+            336.5119934082031,
+            329.70240116119385,
+            330.3679943084717,
+            336.46719455718994,
+            332.81280994415283,
+            329.6960115432739,
+            337.36960887908936,
+            333.42719078063965,
+            330.70080280303955,
+            337.71519660949707,
+            334.8543882369995
+          ]
+        },
+        {
+          "effective_gbps": 5590.437093322316,
+          "median_us": 243.9296007156372,
+          "p20_us": 232.2380828857422,
+          "p80_us": 247.6288080215454,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            242.0543909072876,
+            245.5359935760498,
+            246.78399562835693,
+            232.01279640197754,
+            242.88640022277832,
+            247.80800342559814,
+            232.20479488372803,
+            243.9296007156372,
+            246.36800289154053,
+            232.21759796142578,
+            266.96319580078125,
+            247.58400917053223,
+            232.2432041168213,
+            243.50080490112305,
+            249.017596244812
+          ]
+        },
+        {
+          "effective_gbps": 494.0328923611984,
+          "median_us": 2760.2880477905273,
+          "p20_us": 2759.0758514404297,
+          "p80_us": 2762.146530151367,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 33,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 340918272,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2762.0927810668945,
+            2760.2880477905273,
+            2760.7423782348633,
+            2760.256004333496,
+            2761.5039825439453,
+            2762.361526489258,
+            2759.065628051758,
+            2763.62247467041,
+            2760.313606262207,
+            2760.2752685546875,
+            2763.564872741699,
+            2759.0784072875977,
+            2759.8527908325195,
+            2757.9328536987305,
+            2758.6624145507812
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 1363673088,
+      "work_tile_counts": [
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4352_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        34,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 227278848,
+      "rank": 0,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 4102.94079842153,
+          "median_us": 332.3647975921631,
+          "p20_us": 331.11167430877686,
+          "p80_us": 337.0944023132324,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            330.55360317230225,
+            337.0944023132324,
+            331.37919902801514,
+            330.96320629119873,
+            337.0944023132324,
+            331.1487913131714,
+            331.7375898361206,
+            335.8720064163208,
+            334.8543882369995,
+            329.9328088760376,
+            348.5759973526001,
+            331.168007850647,
+            332.5632095336914,
+            337.9136085510254,
+            332.3647975921631
+          ]
+        },
+        {
+          "effective_gbps": 2271.068606829586,
+          "median_us": 600.4543781280518,
+          "p20_us": 593.2313632965088,
+          "p80_us": 602.4345684051514,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 454557696,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            597.8176116943359,
+            600.4543781280518,
+            603.7248134613037,
+            587.3600006103516,
+            605.9967994689941,
+            602.1120071411133,
+            593.8816070556641,
+            596.17919921875,
+            601.2928009033203,
+            586.5536212921143,
+            620.2303886413574,
+            602.1120071411133,
+            590.6303882598877,
+            600.0639915466309,
+            601.7087936401367
+          ]
+        },
+        {
+          "effective_gbps": 393.10936456622557,
+          "median_us": 3468.9407348632812,
+          "p20_us": 3466.969680786133,
+          "p80_us": 3470.3719329833984,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 35,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 378798080,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            3467.7310943603516,
+            3472.614288330078,
+            3470.169448852539,
+            3467.2897338867188,
+            3467.2897338867188,
+            3470.1889038085938,
+            3468.9537048339844,
+            3465.689468383789,
+            3471.104049682617,
+            3467.6673889160156,
+            3470.169448852539,
+            3472.59521484375,
+            3464.825439453125,
+            3462.5919342041016,
+            3468.9407348632812
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1363673088,
+      "work_tile_counts": [
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4352_ef256",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        17,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 113639424,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13-fine",
+      "timings": [
+        {
+          "effective_gbps": 3753.548274187531,
+          "median_us": 181.65119886398315,
+          "p20_us": 179.53407764434814,
+          "p80_us": 186.56896114349365,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            178.38079929351807,
+            187.9680037498474,
+            180.42240142822266,
+            184.31999683380127,
+            186.5664005279541,
+            179.61599826812744,
+            177.76639461517334,
+            188.24959993362427,
+            181.65119886398315,
+            179.20639514923096,
+            186.57920360565186,
+            182.27200508117676,
+            180.02560138702393,
+            186.1184000968933,
+            180.83200454711914
+          ]
+        },
+        {
+          "effective_gbps": 2693.5922725141218,
+          "median_us": 253.13279628753662,
+          "p20_us": 240.56961059570312,
+          "p80_us": 255.46879291534424,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 227278848,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            249.84960556030273,
+            252.11520195007324,
+            255.18720149993896,
+            240.60161113739014,
+            254.36160564422607,
+            254.56640720367432,
+            240.44160842895508,
+            255.8016061782837,
+            256.8063974380493,
+            239.6224021911621,
+            251.87199115753174,
+            255.38558959960938,
+            239.21279907226562,
+            266.13759994506836,
+            253.13279628753662
+          ]
+        },
+        {
+          "effective_gbps": 381.4919174718994,
+          "median_us": 1787.2896194458008,
+          "p20_us": 1785.5731964111328,
+          "p80_us": 1789.1404342651367,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 14,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 189399040,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1792.019271850586,
+            1791.3663864135742,
+            1785.8688354492188,
+            1785.2352142333984,
+            1788.3007049560547,
+            1788.6335372924805,
+            1785.6576919555664,
+            1791.1680221557617,
+            1786.8288040161133,
+            1784.012794494629,
+            1788.332748413086,
+            1787.4944686889648,
+            1784.2111587524414,
+            1787.2896194458008,
+            1785.8495712280273
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP256",
+      "useful_bytes": 681836544,
+      "work_tile_counts": [
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156
+      ]
+    },
+    {
+      "case": "routed_w2_fragment_d4352_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        17,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 113639424,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 3774.5602640731026,
+          "median_us": 180.6399941444397,
+          "p20_us": 178.13503980636597,
+          "p80_us": 185.60511827468872,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            176.74239873886108,
+            187.14239597320557,
+            179.8143982887268,
+            180.6399941444397,
+            189.22879695892334,
+            180.2623987197876,
+            181.24799728393555,
+            183.92319679260254,
+            179.4111967086792,
+            176.94720029830933,
+            183.50720405578613,
+            178.43199968338013,
+            176.33919715881348,
+            185.75359582901,
+            185.5679988861084
+          ]
+        },
+        {
+          "effective_gbps": 2695.8414394966508,
+          "median_us": 252.92160511016846,
+          "p20_us": 239.73376274108887,
+          "p80_us": 255.4636812210083,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 227278848,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            249.03039932250977,
+            253.5423994064331,
+            255.37919998168945,
+            240.01920223236084,
+            256.6335916519165,
+            253.1264066696167,
+            238.59200477600098,
+            252.92160511016846,
+            255.8016061782837,
+            235.30879020690918,
+            251.910400390625,
+            253.1264066696167,
+            235.13600826263428,
+            250.70080757141113,
+            255.96160888671875
+          ]
+        },
+        {
+          "effective_gbps": 381.85153794459995,
+          "median_us": 1785.6063842773438,
+          "p20_us": 1784.1446685791016,
+          "p80_us": 1788.1408309936523,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 23,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 189399040,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1785.8816146850586,
+            1788.319969177246,
+            1785.0303649902344,
+            1785.6063842773438,
+            1788.096046447754,
+            1783.852767944336,
+            1793.2287216186523,
+            1784.8575592041016,
+            1789.094352722168,
+            1784.4287872314453,
+            1783.5647583007812,
+            1783.4239959716797,
+            1784.217643737793,
+            1787.295913696289,
+            1787.276840209961
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 681836544,
+      "work_tile_counts": [
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156
+      ]
+    },
+    {
+      "case": "shared_w13_column_d4352_f128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        68,
+        128,
+        34
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 3551232,
+      "rank": 127,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 338.8235346343023,
+          "median_us": 62.886399030685425,
+          "p20_us": 60.73344111442566,
+          "p80_us": 69.38239932060242,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            56.53759837150574,
+            70.48320174217224,
+            62.860798835754395,
+            60.21119952201843,
+            69.10719871520996,
+            64.2304003238678,
+            59.884798526763916,
+            73.64479899406433,
+            60.864001512527466,
+            62.143999338150024,
+            80.07680177688599,
+            61.1519992351532,
+            62.886399030685425,
+            68.6464011669159,
+            63.968002796173096
+          ]
+        },
+        {
+          "effective_gbps": 113.34877060491705,
+          "median_us": 187.9807949066162,
+          "p20_us": 172.0358419418335,
+          "p80_us": 191.09760284423828,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 7102464,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            181.40159845352173,
+            188.76800537109375,
+            191.62240028381348,
+            165.03039598464966,
+            187.9807949066162,
+            191.12319946289062,
+            165.7088041305542,
+            189.683198928833,
+            193.90720129013062,
+            172.88960218429565,
+            180.4543972015381,
+            191.0912036895752,
+            168.62080097198486,
+            178.02239656448364,
+            190.77119827270508
+          ]
+        },
+        {
+          "effective_gbps": 27.714207995417357,
+          "median_us": 768.8255786895752,
+          "p20_us": 764.4441604614258,
+          "p80_us": 772.9984092712402,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 5918720,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            776.966381072998,
+            766.425609588623,
+            768.9792156219482,
+            772.1536159515381,
+            770.5215930938721,
+            764.9919986724854,
+            766.5088176727295,
+            768.8255786895752,
+            762.2528076171875,
+            776.3775825500488,
+            761.6191864013672,
+            768.7808036804199,
+            777.3375988006592,
+            768.998384475708,
+            761.6064071655273
+          ]
+        }
+      ],
+      "topology": "shared/FSDP128",
+      "useful_bytes": 21307392,
+      "work_tile_counts": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "shared_w2_column_d4352_f256",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        34,
+        128,
+        17
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 887808,
+      "rank": 255,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 87.34599507370339,
+          "median_us": 60.98560094833374,
+          "p20_us": 60.346879959106445,
+          "p80_us": 71.75935983657837,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            54.58559989929199,
+            73.33120107650757,
+            61.030399799346924,
+            60.90880036354065,
+            71.36639952659607,
+            60.096001625061035,
+            60.02560257911682,
+            69.6832001209259,
+            64.17279839515686,
+            60.98560094833374,
+            73.67039918899536,
+            60.4095995426178,
+            60.72959899902344,
+            100.57599544525146,
+            60.915201902389526
+          ]
+        },
+        {
+          "effective_gbps": 29.160215252941384,
+          "median_us": 182.6751947402954,
+          "p20_us": 164.40832138061523,
+          "p80_us": 191.6531229019165,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1775616,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            183.46879482269287,
+            186.65599822998047,
+            191.39200448989868,
+            162.4127984046936,
+            178.24640274047852,
+            192.6975965499878,
+            163.43040466308594,
+            182.6751947402954,
+            193.89439821243286,
+            163.3344054222107,
+            180.39040565490723,
+            193.71520280838013,
+            164.65280055999756,
+            178.90559434890747,
+            188.24959993362427
+          ]
+        },
+        {
+          "effective_gbps": 6.978686100647616,
+          "median_us": 763.3024215698242,
+          "p20_us": 759.1155052185059,
+          "p80_us": 769.3593597412109,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1479680,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            765.721607208252,
+            763.3024215698242,
+            755.2320003509521,
+            775.4047870635986,
+            760.6207847595215,
+            756.6080093383789,
+            769.1648006439209,
+            765.6896114349365,
+            759.5071792602539,
+            770.1375961303711,
+            757.5488090515137,
+            762.4832153320312,
+            774.2271900177002,
+            766.431999206543,
+            762.3040199279785
+          ]
+        }
+      ],
+      "topology": "shared/FSDP256",
+      "useful_bytes": 5326848,
+      "work_tile_counts": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "case": "mixed_w13_w2_d4352_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        51,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 340918272,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "mixed-w13-w2",
+      "timings": [
+        {
+          "effective_gbps": 4167.134597784006,
+          "median_us": 490.86718559265137,
+          "p20_us": 490.0108814239502,
+          "p80_us": 491.0707378387451,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            491.05281829833984,
+            491.5775775909424,
+            490.91200828552246,
+            490.71359634399414,
+            489.4400119781494,
+            490.90561866760254,
+            491.5264129638672,
+            490.0928020477295,
+            489.6768093109131,
+            489.683198928833,
+            490.47040939331055,
+            490.9183979034424,
+            490.86718559265137,
+            490.54718017578125,
+            491.1424160003662
+          ]
+        },
+        {
+          "effective_gbps": 3591.4160346163326,
+          "median_us": 569.5551872253418,
+          "p20_us": 563.4470272064209,
+          "p80_us": 571.5865516662598,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 681836544,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            565.2160167694092,
+            569.9520111083984,
+            569.7535991668701,
+            563.0015850067139,
+            571.449613571167,
+            571.5968132019043,
+            562.175989151001,
+            591.4688110351562,
+            569.1391944885254,
+            563.5583877563477,
+            571.5839862823486,
+            572.8384017944336,
+            561.7536067962646,
+            569.3503856658936,
+            569.5551872253418
+          ]
+        },
+        {
+          "effective_gbps": 387.54430154975495,
+          "median_us": 5278.131103515625,
+          "p20_us": 5271.711959838867,
+          "p80_us": 5281.031799316406,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 4.76837158203125e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 47,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 568197120,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            5269.126510620117,
+            5282.207870483398,
+            5278.131103515625,
+            5279.264068603516,
+            5281.190490722656,
+            5282.0159912109375,
+            5274.041748046875,
+            5277.920150756836,
+            5270.713424682617,
+            5269.113540649414,
+            5280.595016479492,
+            5280.992126464844,
+            5271.96159362793,
+            5280.358505249023,
+            5273.4527587890625
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 2045509632,
+      "work_tile_counts": [
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468
+      ]
+    },
+    {
+      "case": "w13_local_d4608",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        72,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 509607936,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w13-local",
+      "timings": [
+        {
+          "effective_gbps": 4179.9282236381605,
+          "median_us": 731.5072059631348,
+          "p20_us": 731.200008392334,
+          "p80_us": 732.1805000305176,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            730.515193939209,
+            731.7567825317383,
+            731.328010559082,
+            731.334400177002,
+            732.5503826141357,
+            732.9343795776367,
+            731.334400177002,
+            731.5072059631348,
+            732.1728229522705,
+            732.2112083435059,
+            731.3471794128418,
+            731.763219833374,
+            731.7567825317383,
+            730.6879997253418,
+            730.515193939209
+          ]
+        },
+        {
+          "effective_gbps": 4968.307711657807,
+          "median_us": 615.4304027557373,
+          "p20_us": 615.0182437896729,
+          "p80_us": 615.8656120300293,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            615.8016204833984,
+            615.4367923736572,
+            616.1215782165527,
+            616.2752151489258,
+            615.008020401001,
+            615.6352043151855,
+            615.4304027557373,
+            615.2192115783691,
+            615.0207996368408,
+            615.4240131378174,
+            616.2112236022949,
+            614.8032188415527,
+            615.4304027557373,
+            614.8159980773926,
+            615.4816150665283
+          ]
+        },
+        {
+          "effective_gbps": 518.3257558774392,
+          "median_us": 5899.084854125977,
+          "p20_us": 5898.702163696289,
+          "p80_us": 5900.874252319336,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 4.76837158203125e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 84,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 764411904,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            5898.822402954102,
+            5902.316665649414,
+            5900.748825073242,
+            5898.713684082031,
+            5899.046325683594,
+            5899.488067626953,
+            5901.375961303711,
+            5897.811126708984,
+            5899.89128112793,
+            5899.071884155273,
+            5901.504135131836,
+            5898.65608215332,
+            5899.084854125977,
+            5897.804641723633,
+            5899.833679199219
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 3057647616,
+      "work_tile_counts": [
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184
+      ]
+    },
+    {
+      "case": "w2_local_d4608",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        36,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 254803968,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w2-row-major",
+      "timings": [
+        {
+          "effective_gbps": 4028.444720664569,
+          "median_us": 379.5072078704834,
+          "p20_us": 378.6905527114868,
+          "p80_us": 380.6476831436157,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            380.05759716033936,
+            384.41600799560547,
+            380.3136110305786,
+            379.32798862457275,
+            381.75361156463623,
+            378.2912015914917,
+            379.5072078704834,
+            380.5248022079468,
+            379.6736001968384,
+            378.47681045532227,
+            381.1392068862915,
+            379.3087959289551,
+            378.69439125061035,
+            379.1167974472046,
+            378.6751985549927
+          ]
+        },
+        {
+          "effective_gbps": 4831.68930023363,
+          "median_us": 316.41600131988525,
+          "p20_us": 309.21727657318115,
+          "p80_us": 319.89888191223145,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            315.5967950820923,
+            314.572811126709,
+            321.13280296325684,
+            308.620810508728,
+            315.39199352264404,
+            319.28958892822266,
+            308.21759700775146,
+            316.41600131988525,
+            319.89760398864746,
+            309.26079750061035,
+            341.1007881164551,
+            317.44000911712646,
+            309.04319286346436,
+            319.9039936065674,
+            317.65758991241455
+          ]
+        },
+        {
+          "effective_gbps": 497.3044825172811,
+          "median_us": 3074.220848083496,
+          "p20_us": 3072.6399993896484,
+          "p80_us": 3074.7379302978516,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 43,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 382205952,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            3075.5008697509766,
+            3073.446464538574,
+            3074.7072219848633,
+            3072.256088256836,
+            3069.548797607422,
+            3074.4384765625,
+            3072.5887298583984,
+            3073.049545288086,
+            3076.1472702026367,
+            3074.662399291992,
+            3072.9663848876953,
+            3074.2591857910156,
+            3074.8607635498047,
+            3072.652816772461,
+            3074.220848083496
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 1528823808,
+      "work_tile_counts": [
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4608_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        36,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 254803968,
+      "rank": 0,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 4028.5806290998667,
+          "median_us": 379.49440479278564,
+          "p20_us": 378.6726379394531,
+          "p80_us": 381.7471981048584,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            379.7247886657715,
+            382.56640434265137,
+            378.71999740600586,
+            379.3152093887329,
+            383.38561058044434,
+            378.4832000732422,
+            379.7247886657715,
+            381.54239654541016,
+            378.2464027404785,
+            379.49440479278564,
+            379.7055959701538,
+            378.272008895874,
+            378.873610496521,
+            382.9888105392456,
+            378.74560356140137
+          ]
+        },
+        {
+          "effective_gbps": 3402.443115773731,
+          "median_us": 449.3311882019043,
+          "p20_us": 438.5599994659424,
+          "p80_us": 450.55614471435547,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 509607936,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            445.6639766693115,
+            448.5119819641113,
+            450.7455825805664,
+            435.80799102783203,
+            450.50878524780273,
+            450.3551959991455,
+            434.98878479003906,
+            449.70240592956543,
+            448.1344223022461,
+            438.07358741760254,
+            453.2479763031006,
+            449.53598976135254,
+            438.68160247802734,
+            449.3311882019043,
+            451.961612701416
+          ]
+        },
+        {
+          "effective_gbps": 392.5040091233709,
+          "median_us": 3895.052719116211,
+          "p20_us": 3893.3362579345703,
+          "p80_us": 3895.606918334961,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 43,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 424673280,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            3895.5135345458984,
+            3890.399932861328,
+            3897.7664947509766,
+            3893.471908569336,
+            3895.539093017578,
+            3895.878219604492,
+            3894.822311401367,
+            3895.328140258789,
+            3892.793655395508,
+            3891.8079376220703,
+            3895.052719116211,
+            3894.636917114258,
+            3895.1168060302734,
+            3894.6624755859375,
+            3896.7105865478516
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1528823808,
+      "work_tile_counts": [
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4608_ef256",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        18,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 127401984,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13-fine",
+      "timings": [
+        {
+          "effective_gbps": 3724.449000087723,
+          "median_us": 205.24160861968994,
+          "p20_us": 203.78111362457275,
+          "p80_us": 211.65696144104004,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            202.7519941329956,
+            212.3647928237915,
+            203.78880500793457,
+            204.19840812683105,
+            211.34719848632812,
+            203.77600193023682,
+            203.98080348968506,
+            215.82720279693604,
+            205.24160861968994,
+            203.31521034240723,
+            212.0255947113037,
+            203.78239154815674,
+            205.82399368286133,
+            211.56480312347412,
+            205.24799823760986
+          ]
+        },
+        {
+          "effective_gbps": 2770.9576586976036,
+          "median_us": 275.86560249328613,
+          "p20_us": 262.56000995635986,
+          "p80_us": 277.5449514389038,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 254803968,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            273.6191987991333,
+            276.4672040939331,
+            279.5520067214966,
+            259.334397315979,
+            275.25761127471924,
+            275.86560249328613,
+            262.7648115158081,
+            285.8560085296631,
+            277.0944118499756,
+            261.7408037185669,
+            274.6367931365967,
+            277.2991895675659,
+            260.5056047439575,
+            278.52799892425537,
+            276.0704040527344
+          ]
+        },
+        {
+          "effective_gbps": 379.386969214545,
+          "median_us": 2014.860725402832,
+          "p20_us": 2013.597412109375,
+          "p80_us": 2016.503028869629,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 19,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 212336640,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2014.8672103881836,
+            2016.4608001708984,
+            2013.5871887207031,
+            2013.599967956543,
+            2016.7808532714844,
+            2014.860725402832,
+            2017.8815841674805,
+            2014.784049987793,
+            2015.6671524047852,
+            2011.4879608154297,
+            2015.2000427246094,
+            2016.6719436645508,
+            2014.2080307006836,
+            2013.2095336914062,
+            2014.4128799438477
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP256",
+      "useful_bytes": 764411904,
+      "work_tile_counts": [
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296
+      ]
+    },
+    {
+      "case": "routed_w2_fragment_d4608_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        18,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 127401984,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 3743.2416148513967,
+          "median_us": 204.2112112045288,
+          "p20_us": 203.90016078948975,
+          "p80_us": 210.78016757965088,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            202.1888017654419,
+            211.14881038665771,
+            206.24001026153564,
+            203.14879417419434,
+            209.4655990600586,
+            203.98719310760498,
+            204.2112112045288,
+            210.73920726776123,
+            204.17919158935547,
+            204.6015977859497,
+            211.77599430084229,
+            203.5775899887085,
+            203.98719310760498,
+            210.94400882720947,
+            203.98080348968506
+          ]
+        },
+        {
+          "effective_gbps": 2789.5312414227847,
+          "median_us": 274.0288019180298,
+          "p20_us": 262.676477432251,
+          "p80_us": 277.09568977355957,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 254803968,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            274.0288019180298,
+            273.2032060623169,
+            278.73919010162354,
+            262.9631996154785,
+            274.43840503692627,
+            277.0944118499756,
+            259.4815969467163,
+            272.99840450286865,
+            277.3119926452637,
+            261.5295886993408,
+            273.80480766296387,
+            274.233603477478,
+            260.479998588562,
+            277.1008014678955,
+            274.2271900177002
+          ]
+        },
+        {
+          "effective_gbps": 379.3146515927947,
+          "median_us": 2015.2448654174805,
+          "p20_us": 2014.807014465332,
+          "p80_us": 2016.0768127441406,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 21,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 212336640,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2014.8479461669922,
+            2015.2576446533203,
+            2014.6432876586914,
+            2015.0592803955078,
+            2016.2559509277344,
+            2014.975929260254,
+            2018.7263488769531,
+            2016.864013671875,
+            2015.238380432129,
+            2015.2576446533203,
+            2015.2448654174805,
+            2014.041519165039,
+            2016.0320281982422,
+            2015.4752731323242,
+            2014.3743515014648
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 764411904,
+      "work_tile_counts": [
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296
+      ]
+    },
+    {
+      "case": "shared_w13_column_d4608_f128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        72,
+        128,
+        36
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 3981312,
+      "rank": 127,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 389.36783280607807,
+          "median_us": 61.35039925575256,
+          "p20_us": 58.10816168785095,
+          "p80_us": 64.75904107093811,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            60.43519973754883,
+            64.37119841575623,
+            56.85120224952698,
+            56.915199756622314,
+            69.36320066452026,
+            59.14880037307739,
+            58.265602588653564,
+            66.91200137138367,
+            61.35039925575256,
+            61.43360137939453,
+            64.97920155525208,
+            59.64159965515137,
+            63.545602560043335,
+            64.70400094985962,
+            57.4783980846405
+          ]
+        },
+        {
+          "effective_gbps": 141.34969626537455,
+          "median_us": 168.99839639663696,
+          "p20_us": 161.9763207435608,
+          "p80_us": 173.88799905776978,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 7962624,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            168.28800439834595,
+            166.33599996566772,
+            173.81759881973267,
+            158.79679918289185,
+            173.44000339508057,
+            177.04319953918457,
+            153.3951997756958,
+            170.8351969718933,
+            174.1696000099182,
+            152.87679433822632,
+            168.99839639663696,
+            178.79680395126343,
+            162.77120113372803,
+            168.67200136184692,
+            173.49120378494263
+          ]
+        },
+        {
+          "effective_gbps": 33.09434936291501,
+          "median_us": 721.8111991882324,
+          "p20_us": 715.175666809082,
+          "p80_us": 725.0905513763428,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 1.862645149230957e-09,
+            "maximum_ulp": 1,
+            "mismatch_elements": 1,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 6635520,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            725.1264095306396,
+            720.1600074768066,
+            714.5664215087891,
+            715.3279781341553,
+            712.1791839599609,
+            725.0815868377686,
+            726.8608093261719,
+            722.6560115814209,
+            713.5104179382324,
+            724.0064144134521,
+            726.8799781799316,
+            723.5199928283691,
+            720.0319766998291,
+            721.8111991882324,
+            716.6207790374756
+          ]
+        }
+      ],
+      "topology": "shared/FSDP128",
+      "useful_bytes": 23887872,
+      "work_tile_counts": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    },
+    {
+      "case": "shared_w2_column_d4608_f256",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        36,
+        128,
+        18
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 995328,
+      "rank": 255,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 95.05144576152202,
+          "median_us": 62.82879710197449,
+          "p20_us": 60.31359910964966,
+          "p80_us": 72.79615879058838,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            56.4736008644104,
+            73.26719760894775,
+            62.82879710197449,
+            59.807997941970825,
+            73.78559708595276,
+            62.963199615478516,
+            59.852802753448486,
+            73.46559762954712,
+            62.72000074386597,
+            61.49759888648987,
+            72.28800058364868,
+            60.42879819869995,
+            64.32639956474304,
+            72.67839908599854,
+            61.72800064086914
+          ]
+        },
+        {
+          "effective_gbps": 32.57304433185448,
+          "median_us": 183.3407998085022,
+          "p20_us": 169.52319860458374,
+          "p80_us": 189.32735681533813,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1990656,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            182.84159898757935,
+            192.44799613952637,
+            189.17759656906128,
+            168.7551975250244,
+            178.33600044250488,
+            188.33919763565063,
+            169.19039487838745,
+            180.4479956626892,
+            190.50240516662598,
+            169.6063995361328,
+            183.3407998085022,
+            189.92639780044556,
+            168.339204788208,
+            183.39200019836426,
+            187.80800104141235
+          ]
+        },
+        {
+          "effective_gbps": 7.808927737233568,
+          "median_us": 764.7615909576416,
+          "p20_us": 761.6140937805176,
+          "p80_us": 768.6425685882568,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1658880,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            764.7615909576416,
+            765.3823852539062,
+            763.1103992462158,
+            770.4127788543701,
+            755.7119846343994,
+            753.3760070800781,
+            769.6256160736084,
+            772.4287986755371,
+            756.0383796691895,
+            763.0080223083496,
+            764.2943859100342,
+            766.8032169342041,
+            766.9568061828613,
+            763.1680011749268,
+            768.396806716919
+          ]
+        }
+      ],
+      "topology": "shared/FSDP256",
+      "useful_bytes": 5971968,
+      "work_tile_counts": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "case": "mixed_w13_w2_d4608_ef128",
+      "cautious_wd": false,
+      "layers": 12,
+      "local_shape": [
+        54,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 382205952,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "mixed-w13-w2",
+      "timings": [
+        {
+          "effective_gbps": 4198.51510438986,
+          "median_us": 546.2016105651855,
+          "p20_us": 545.8816051483154,
+          "p80_us": 546.9708919525146,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            546.2016105651855,
+            546.0544109344482,
+            545.414400100708,
+            546.0288047790527,
+            546.8160152435303,
+            547.0016002655029,
+            547.4368095397949,
+            546.2528228759766,
+            545.52321434021,
+            547.4239826202393,
+            545.9712028503418,
+            546.3551998138428,
+            546.9632148742676,
+            546.1887836456299,
+            545.363187789917
+          ]
+        },
+        {
+          "effective_gbps": 3666.670905630394,
+          "median_us": 625.4271984100342,
+          "p20_us": 624.0447807312012,
+          "p80_us": 627.8771114349365,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 764411904,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            625.4271984100342,
+            626.636791229248,
+            629.3568134307861,
+            624.3328094482422,
+            624.0575790405273,
+            629.1776180267334,
+            622.7968215942383,
+            625.6703853607178,
+            625.1840114593506,
+            623.9935874938965,
+            627.5519847869873,
+            629.5616149902344,
+            624.4671821594238,
+            623.8463878631592,
+            625.8560180664062
+          ]
+        },
+        {
+          "effective_gbps": 389.1183603732069,
+          "median_us": 5893.414306640625,
+          "p20_us": 5890.837860107422,
+          "p80_us": 5894.023590087891,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 71,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 637009920,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            5893.990325927734,
+            5894.828796386719,
+            5893.414306640625,
+            5895.820617675781,
+            5893.791961669922,
+            5894.156646728516,
+            5892.524719238281,
+            5893.369674682617,
+            5893.747329711914,
+            5893.510437011719,
+            5892.77458190918,
+            5890.060806274414,
+            5890.464019775391,
+            5890.93132019043,
+            5888.42887878418
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 2293235712,
+      "work_tile_counts": [
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888
+      ]
+    },
+    {
+      "case": "w13_local_d4096",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        64,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 402653184,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w13-local",
+      "timings": [
+        {
+          "effective_gbps": 4108.884812449924,
+          "median_us": 587.9744052886963,
+          "p20_us": 587.5699138641357,
+          "p80_us": 588.605432510376,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            587.9744052886963,
+            589.0175819396973,
+            589.2032146453857,
+            587.5711917877197,
+            587.7823829650879,
+            588.0127906799316,
+            587.9936218261719,
+            588.5439872741699,
+            587.5648021697998,
+            587.5711917877197,
+            587.1679782867432,
+            586.9631767272949,
+            588.8512134552002,
+            587.9871845245361,
+            587.9744052886963
+          ]
+        },
+        {
+          "effective_gbps": 4046.8634266184663,
+          "median_us": 596.9855785369873,
+          "p20_us": 596.8179225921631,
+          "p80_us": 597.0060729980469,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            596.9664096832275,
+            596.8255996704102,
+            596.9535827636719,
+            597.0111846923828,
+            596.998405456543,
+            597.0047950744629,
+            597.0111846923828,
+            596.992015838623,
+            596.9855785369873,
+            597.376012802124,
+            596.7872142791748,
+            596.9791889190674,
+            596.5760231018066,
+            596.7679977416992,
+            596.992015838623
+          ]
+        },
+        {
+          "effective_gbps": 270.839830830805,
+          "median_us": 8920.10269165039,
+          "p20_us": 8915.198822021484,
+          "p80_us": 8922.71224975586,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 4.76837158203125e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 28,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 738197504,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            8920.10269165039,
+            8920.524597167969,
+            8920.511627197266,
+            8923.980712890625,
+            8924.940490722656,
+            8916.371154785156,
+            8919.872283935547,
+            8923.372650146484,
+            8922.105407714844,
+            8913.529968261719,
+            8915.20004272461,
+            8915.193939208984,
+            8916.761779785156,
+            8922.547149658203,
+            8908.64028930664
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 2415919104,
+      "work_tile_counts": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ]
+    },
+    {
+      "case": "w2_local_d4096",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        32,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 201326592,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w2-row-major",
+      "timings": [
+        {
+          "effective_gbps": 3895.638343126073,
+          "median_us": 310.0800037384033,
+          "p20_us": 307.2870445251465,
+          "p80_us": 314.8979091644287,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            306.99520111083984,
+            314.7775888442993,
+            312.71040439605713,
+            307.36000537872314,
+            316.21758937835693,
+            308.8383913040161,
+            306.6175937652588,
+            315.3791904449463,
+            309.8623991012573,
+            308.4415912628174,
+            313.75999450683594,
+            310.0800037384033,
+            306.38720989227295,
+            315.39199352264404,
+            311.296010017395
+          ]
+        },
+        {
+          "effective_gbps": 3797.965348556186,
+          "median_us": 318.0543899536133,
+          "p20_us": 302.8620767593384,
+          "p80_us": 319.366397857666,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            314.15679454803467,
+            320.9216117858887,
+            318.0543899536133,
+            303.10399532318115,
+            318.6944007873535,
+            317.8879976272583,
+            301.88159942626953,
+            337.9839897155762,
+            318.68159770965576,
+            301.8944025039673,
+            319.69919204711914,
+            318.8544034957886,
+            301.67040824890137,
+            319.28319931030273,
+            317.6448106765747
+          ]
+        },
+        {
+          "effective_gbps": 276.48391367730125,
+          "median_us": 4369.004821777344,
+          "p20_us": 4366.641998291016,
+          "p80_us": 4371.366271972656,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 20,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 369098752,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            4368.025588989258,
+            4365.510559082031,
+            4370.054244995117,
+            4370.88623046875,
+            4364.255905151367,
+            4367.193603515625,
+            4373.286437988281,
+            4370.848083496094,
+            4368.524932861328,
+            4373.676681518555,
+            4375.398254394531,
+            4366.355133056641,
+            4366.713714599609,
+            4370.035171508789,
+            4369.004821777344
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 1207959552,
+      "work_tile_counts": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4096_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        32,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 201326592,
+      "rank": 0,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 3825.058406437154,
+          "median_us": 315.8015966415405,
+          "p20_us": 311.38432025909424,
+          "p80_us": 318.8287925720215,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            309.47840213775635,
+            317.6448106765747,
+            315.3984069824219,
+            311.7120027542114,
+            318.4704065322876,
+            313.9647960662842,
+            311.9296073913574,
+            320.7616090774536,
+            315.8015966415405,
+            310.0735902786255,
+            319.28958892822266,
+            319.488000869751,
+            309.4464063644409,
+            318.7135934829712,
+            316.646409034729
+          ]
+        },
+        {
+          "effective_gbps": 2581.321968728638,
+          "median_us": 467.96159744262695,
+          "p20_us": 454.70974922180176,
+          "p80_us": 473.33888053894043,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 402653184,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            462.43200302124023,
+            472.63360023498535,
+            468.81279945373535,
+            452.8063774108887,
+            489.8943901062012,
+            468.5823917388916,
+            451.1744022369385,
+            470.0223922729492,
+            467.5583839416504,
+            455.06558418273926,
+            476.16000175476074,
+            466.94397926330566,
+            453.28640937805176,
+            490.3359889984131,
+            467.96159744262695
+          ]
+        },
+        {
+          "effective_gbps": 243.6260556236435,
+          "median_us": 4958.252716064453,
+          "p20_us": 4955.889892578125,
+          "p80_us": 4960.232925415039,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 16,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 402653184,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            4956.966400146484,
+            4960.908889770508,
+            4962.502288818359,
+            4959.475326538086,
+            4956.1279296875,
+            4960.063934326172,
+            4958.399963378906,
+            4952.748870849609,
+            4958.252716064453,
+            4954.937744140625,
+            4964.575958251953,
+            4957.292938232422,
+            4951.891326904297,
+            4958.367919921875,
+            4956.531143188477
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1207959552,
+      "work_tile_counts": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4096_ef256",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        16,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 100663296,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13-fine",
+      "timings": [
+        {
+          "effective_gbps": 3223.5223021417096,
+          "median_us": 187.36640214920044,
+          "p20_us": 181.8278431892395,
+          "p80_us": 190.13760328292847,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            181.6640019416809,
+            190.88640213012695,
+            186.39999628067017,
+            181.86880350112915,
+            189.683198928833,
+            188.4160041809082,
+            182.27839469909668,
+            190.4703974723816,
+            188.21760416030884,
+            180.6399941444397,
+            190.4703974723816,
+            186.3744020462036,
+            180.84479570388794,
+            190.05440473556519,
+            187.36640214920044
+          ]
+        },
+        {
+          "effective_gbps": 2168.520343912365,
+          "median_us": 278.52160930633545,
+          "p20_us": 263.4764862060547,
+          "p80_us": 280.5759906768799,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 201326592,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            274.6687889099121,
+            281.39519691467285,
+            278.52160930633545,
+            263.60321044921875,
+            284.04479026794434,
+            280.37118911743164,
+            261.9391918182373,
+            279.71839904785156,
+            279.34720516204834,
+            260.915207862854,
+            279.7760009765625,
+            277.30560302734375,
+            262.96958923339844,
+            277.91359424591064,
+            284.1536045074463
+          ]
+        },
+        {
+          "effective_gbps": 243.09043518581072,
+          "median_us": 2484.5888137817383,
+          "p20_us": 2477.9493713378906,
+          "p80_us": 2488.3686447143555,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 6,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 201326592,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2484.5888137817383,
+            2489.356803894043,
+            2486.2783432006836,
+            2488.1216049194336,
+            2492.0127868652344,
+            2474.1823196411133,
+            2482.1632385253906,
+            2475.8399963378906,
+            2478.4767150878906,
+            2475.21915435791,
+            2480.703926086426,
+            2484.6208572387695,
+            2485.6639862060547,
+            2490.1695251464844,
+            2483.6095809936523
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP256",
+      "useful_bytes": 603979776,
+      "work_tile_counts": [
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024
+      ]
+    },
+    {
+      "case": "routed_w2_fragment_d4096_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        16,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 100663296,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 3272.936090995459,
+          "median_us": 184.53760147094727,
+          "p20_us": 181.4246416091919,
+          "p80_us": 188.30848455429077,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            183.24480056762695,
+            189.44000005722046,
+            184.53760147094727,
+            179.21279668807983,
+            190.67519903182983,
+            185.3503942489624,
+            180.46720027923584,
+            188.02560567855835,
+            185.54879426956177,
+            181.6640019416809,
+            191.0655975341797,
+            183.09119939804077,
+            179.2191982269287,
+            187.61600255966187,
+            184.53760147094727
+          ]
+        },
+        {
+          "effective_gbps": 2160.2801684306223,
+          "median_us": 279.584002494812,
+          "p20_us": 263.8246440887451,
+          "p80_us": 280.2137613296509,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 201326592,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            277.71520614624023,
+            278.1183958053589,
+            280.17280101776123,
+            261.31839752197266,
+            279.96160984039307,
+            279.584002494812,
+            263.16800117492676,
+            280.78720569610596,
+            279.96160984039307,
+            263.9872074127197,
+            278.52799892425537,
+            280.3776025772095,
+            263.1743907928467,
+            281.4079999923706,
+            279.967999458313
+          ]
+        },
+        {
+          "effective_gbps": 243.22638457859517,
+          "median_us": 2483.2000732421875,
+          "p20_us": 2476.245803833008,
+          "p80_us": 2487.9257202148438,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 6,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 201326592,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2485.4591369628906,
+            2487.705612182617,
+            2487.9167556762695,
+            2487.9615783691406,
+            2491.801643371582,
+            2476.6847610473633,
+            2474.57275390625,
+            2475.4175186157227,
+            2475.436782836914,
+            2476.4480590820312,
+            2479.724884033203,
+            2482.387161254883,
+            2488.467216491699,
+            2483.2000732421875,
+            2484.6336364746094
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 603979776,
+      "work_tile_counts": [
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024,
+        1024
+      ]
+    },
+    {
+      "case": "shared_w13_column_d4096_f128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        64,
+        128,
+        32
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 3145728,
+      "rank": 127,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 279.2727189339885,
+          "median_us": 67.58400201797485,
+          "p20_us": 64.76160049438477,
+          "p80_us": 70.6982409954071,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            56.25600218772888,
+            70.81599831581116,
+            63.02080154418945,
+            60.72959899902344,
+            70.5024003982544,
+            66.37439727783203,
+            65.63199758529663,
+            70.6816017627716,
+            67.46240258216858,
+            70.7647979259491,
+            71.02720141410828,
+            67.89119839668274,
+            65.1968002319336,
+            70.3167974948883,
+            67.58400201797485
+          ]
+        },
+        {
+          "effective_gbps": 101.03185971860084,
+          "median_us": 186.81600093841553,
+          "p20_us": 169.05984163284302,
+          "p80_us": 190.93247652053833,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 6291456,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            184.60160493850708,
+            186.81600093841553,
+            197.72800207138062,
+            166.17599725723267,
+            186.95679903030396,
+            196.76799774169922,
+            160.71679592132568,
+            189.0944004058838,
+            190.86079597473145,
+            169.56160068511963,
+            185.69600582122803,
+            191.21919870376587,
+            167.05280542373657,
+            183.6351990699768,
+            190.3872013092041
+          ]
+        },
+        {
+          "effective_gbps": 14.546243939473095,
+          "median_us": 1297.542381286621,
+          "p20_us": 1284.07808303833,
+          "p80_us": 1307.26655960083,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 6291456,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1308.5824012756348,
+            1296.4415550231934,
+            1282.7008247375488,
+            1314.4384384155273,
+            1289.9264335632324,
+            1284.4223976135254,
+            1306.937599182129,
+            1303.9679527282715,
+            1290.719985961914,
+            1308.9856147766113,
+            1297.663974761963,
+            1272.7168083190918,
+            1302.342414855957,
+            1297.542381286621,
+            1280.7168006896973
+          ]
+        }
+      ],
+      "topology": "shared/FSDP128",
+      "useful_bytes": 18874368,
+      "work_tile_counts": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "case": "shared_w2_column_d4096_f256",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        32,
+        128,
+        16
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 786432,
+      "rank": 255,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 72.774654860787,
+          "median_us": 64.83839750289917,
+          "p20_us": 61.8508780002594,
+          "p80_us": 71.07456088066101,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            59.705597162246704,
+            70.278400182724,
+            64.83839750289917,
+            64.07039761543274,
+            71.67360186576843,
+            87.61600255966187,
+            62.23359704017639,
+            73.90080094337463,
+            66.91840291023254,
+            60.32000184059143,
+            70.92480063438416,
+            63.679999113082886,
+            59.57760214805603,
+            69.84959840774536,
+            62.39359974861145
+          ]
+        },
+        {
+          "effective_gbps": 25.310858263785057,
+          "median_us": 186.42560243606567,
+          "p20_us": 170.97216129302979,
+          "p80_us": 190.20031690597534,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1572864,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            179.967999458313,
+            184.92159843444824,
+            190.8031940460205,
+            166.88640117645264,
+            182.87999629974365,
+            192.51840114593506,
+            165.51040410995483,
+            187.89119720458984,
+            190.06719589233398,
+            164.03839588165283,
+            186.72640323638916,
+            190.73280096054077,
+            171.99360132217407,
+            186.42560243606567,
+            188.8319969177246
+          ]
+        },
+        {
+          "effective_gbps": 3.6142594843893616,
+          "median_us": 1305.5487632751465,
+          "p20_us": 1293.5321426391602,
+          "p80_us": 1309.7894859313965,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1572864,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1306.4191818237305,
+            1293.785572052002,
+            1288.1983757019043,
+            1313.0047798156738,
+            1299.5136260986328,
+            1294.3488121032715,
+            1319.7248458862305,
+            1306.220817565918,
+            1296.076774597168,
+            1309.6128463745117,
+            1310.4960441589355,
+            1292.518424987793,
+            1306.8032264709473,
+            1305.5487632751465,
+            1290.073585510254
+          ]
+        }
+      ],
+      "topology": "shared/FSDP256",
+      "useful_bytes": 4718592,
+      "work_tile_counts": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    {
+      "case": "mixed_w13_w2_d4096_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        48,
+        128,
+        4096
+      ],
+      "logical_matrix_shape": [
+        4096,
+        4096
+      ],
+      "parameter_numel": 301989888,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "mixed-w13-w2",
+      "timings": [
+        {
+          "effective_gbps": 4049.134813724685,
+          "median_us": 447.48802185058594,
+          "p20_us": 446.69057846069336,
+          "p80_us": 447.9808044433594,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            446.6752052307129,
+            448.71678352355957,
+            447.2320079803467,
+            447.8975772857666,
+            447.91040420532227,
+            446.7008113861084,
+            447.6992130279541,
+            474.31039810180664,
+            446.2399959564209,
+            446.88639640808105,
+            446.66881561279297,
+            446.6944217681885,
+            447.48802185058594,
+            447.90401458740234,
+            448.2624053955078
+          ]
+        },
+        {
+          "effective_gbps": 2802.541274527767,
+          "median_us": 646.5343952178955,
+          "p20_us": 632.5887870788574,
+          "p80_us": 649.2979049682617,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 603979776,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            644.1088199615479,
+            647.7439880371094,
+            646.3551998138428,
+            632.3840141296387,
+            652.288007736206,
+            645.8879947662354,
+            632.1983814239502,
+            648.6015796661377,
+            647.5840091705322,
+            631.987190246582,
+            652.0832061767578,
+            646.5343952178955,
+            632.6399803161621,
+            654.3424129486084,
+            647.9872226715088
+          ]
+        },
+        {
+          "effective_gbps": 229.5278745088628,
+          "median_us": 7894.20166015625,
+          "p20_us": 7890.791778564453,
+          "p80_us": 7899.591979980469,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 23,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 603979776,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            7885.64453125,
+            7896.7742919921875,
+            7899.481964111328,
+            7888.524627685547,
+            7895.935821533203,
+            7900.364685058594,
+            7890.90576171875,
+            7894.156646728516,
+            7899.110412597656,
+            7890.956878662109,
+            7894.20166015625,
+            7901.030731201172,
+            7890.335845947266,
+            7892.5567626953125,
+            7900.032043457031
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1811939328,
+      "work_tile_counts": [
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072,
+        3072
+      ]
+    },
+    {
+      "case": "w13_local_d4352",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        68,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 454557696,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w13-local",
+      "timings": [
+        {
+          "effective_gbps": 4068.858494668021,
+          "median_us": 670.2976226806641,
+          "p20_us": 669.5743942260742,
+          "p80_us": 671.1308860778809,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            671.1296081542969,
+            671.1423873901367,
+            671.1359977722168,
+            669.9071884155273,
+            669.0432071685791,
+            679.3280124664307,
+            669.0879821777344,
+            669.9007987976074,
+            669.868803024292,
+            670.2976226806641,
+            669.0879821777344,
+            670.304012298584,
+            670.3616142272949,
+            670.3743934631348,
+            669.6959972381592
+          ]
+        },
+        {
+          "effective_gbps": 4034.192157959841,
+          "median_us": 676.0575771331787,
+          "p20_us": 675.8080005645752,
+          "p80_us": 676.352014541626,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            675.8656024932861,
+            675.8399963378906,
+            675.6351947784424,
+            676.4607906341553,
+            676.0575771331787,
+            676.5056133270264,
+            676.1856079101562,
+            675.980806350708,
+            676.0575771331787,
+            676.0640144348145,
+            675.6800174713135,
+            675.6800174713135,
+            676.4544010162354,
+            676.032018661499,
+            676.3264179229736
+          ]
+        },
+        {
+          "effective_gbps": 272.26709474984625,
+          "median_us": 10017.171478271484,
+          "p20_us": 10014.832458496094,
+          "p80_us": 10018.62045288086,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 27,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 833355776,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            10016.793823242188,
+            10012.281799316406,
+            10015.577697753906,
+            10018.355560302734,
+            10021.28677368164,
+            10015.155029296875,
+            10010.425567626953,
+            10020.134735107422,
+            10019.68002319336,
+            10017.60025024414,
+            10017.171478271484,
+            10013.542175292969,
+            10018.240356445312,
+            10015.558624267578,
+            10017.215728759766
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 2727346176,
+      "work_tile_counts": [
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624,
+        4624
+      ]
+    },
+    {
+      "case": "w2_local_d4352",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        34,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 227278848,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w2-row-major",
+      "timings": [
+        {
+          "effective_gbps": 3984.7755010967157,
+          "median_us": 342.2208070755005,
+          "p20_us": 339.6441602706909,
+          "p80_us": 346.7392063140869,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            340.3775930404663,
+            346.76480293273926,
+            342.2271966934204,
+            339.14239406585693,
+            345.91360092163086,
+            345.88799476623535,
+            338.3359909057617,
+            348.3583927154541,
+            342.2208070755005,
+            338.5215997695923,
+            346.7328071594238,
+            341.1776065826416,
+            339.7696018218994,
+            347.1231937408447,
+            341.2031888961792
+          ]
+        },
+        {
+          "effective_gbps": 4082.5797213550204,
+          "median_us": 334.0224027633667,
+          "p20_us": 317.7625608444214,
+          "p80_us": 334.58816051483154,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            332.3967933654785,
+            334.0480089187622,
+            333.4144115447998,
+            317.44000911712646,
+            335.263991355896,
+            337.9199981689453,
+            317.02399253845215,
+            334.41920280456543,
+            334.0224027633667,
+            316.9919967651367,
+            336.08319759368896,
+            334.05439853668213,
+            317.8431987762451,
+            334.22720432281494,
+            333.54880809783936
+          ]
+        },
+        {
+          "effective_gbps": 267.08925165928116,
+          "median_us": 5105.683135986328,
+          "p20_us": 5104.083099365234,
+          "p80_us": 5106.236190795898,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 9,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 416677888,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            5106.911849975586,
+            5105.683135986328,
+            5104.032135009766,
+            5104.89616394043,
+            5107.104110717773,
+            5105.875015258789,
+            5104.467010498047,
+            5105.875015258789,
+            5106.067276000977,
+            5104.095840454102,
+            5108.550262451172,
+            5099.520111083984,
+            5104.268646240234,
+            5106.009674072266,
+            5101.094436645508
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 1363673088,
+      "work_tile_counts": [
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4352_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        34,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 227278848,
+      "rank": 0,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 3954.1610016532777,
+          "median_us": 344.870400428772,
+          "p20_us": 339.9500894546509,
+          "p80_us": 347.74656772613525,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            339.302396774292,
+            347.51999378204346,
+            344.10240650177,
+            339.75040912628174,
+            347.53921031951904,
+            345.2928066253662,
+            340.00000953674316,
+            350.0096082687378,
+            343.45600605010986,
+            338.73279094696045,
+            348.5759973526001,
+            366.6559934616089,
+            340.3712034225464,
+            346.93119525909424,
+            344.870400428772
+          ]
+        },
+        {
+          "effective_gbps": 2633.9891440447495,
+          "median_us": 517.7216053009033,
+          "p20_us": 503.5635280609131,
+          "p80_us": 518.7199878692627,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 454557696,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            514.6368026733398,
+            518.559980392456,
+            517.299222946167,
+            500.33278465270996,
+            519.3600177764893,
+            517.7216053009033,
+            499.91679191589355,
+            518.1375980377197,
+            516.4991855621338,
+            504.37121391296387,
+            519.9679851531982,
+            517.7279949188232,
+            499.50079917907715,
+            521.011209487915,
+            518.5472011566162
+          ]
+        },
+        {
+          "effective_gbps": 234.84991112006097,
+          "median_us": 5806.572723388672,
+          "p20_us": 5797.23388671875,
+          "p80_us": 5823.8348388671875,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 14,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 454557696,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            5823.814392089844,
+            5823.168182373047,
+            5798.521423339844,
+            5801.86882019043,
+            5806.572723388672,
+            5797.727966308594,
+            5795.257568359375,
+            5791.315078735352,
+            5823.9166259765625,
+            5821.881484985352,
+            5804.671859741211,
+            5826.201629638672,
+            5825.907135009766,
+            5820.691299438477,
+            5789.459228515625
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1363673088,
+      "work_tile_counts": [
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312,
+        2312
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4352_ef256",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        17,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 113639424,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13-fine",
+      "timings": [
+        {
+          "effective_gbps": 3576.1458917364616,
+          "median_us": 190.66239595413208,
+          "p20_us": 184.72064018249512,
+          "p80_us": 194.43071842193604,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            185.32480001449585,
+            192.1023964881897,
+            191.07840061187744,
+            184.72959995269775,
+            194.80960369110107,
+            190.25919437408447,
+            184.1088056564331,
+            194.33599710464478,
+            190.66239595413208,
+            184.68480110168457,
+            196.80639505386353,
+            188.66560459136963,
+            184.51839685440063,
+            196.40320539474487,
+            191.88480377197266
+          ]
+        },
+        {
+          "effective_gbps": 2191.757675762703,
+          "median_us": 311.0912084579468,
+          "p20_us": 297.69087314605713,
+          "p80_us": 312.02816009521484,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 227278848,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            312.52479553222656,
+            311.0912084579468,
+            311.8720054626465,
+            293.6896085739136,
+            311.6991996765137,
+            311.0912084579468,
+            297.36320972442627,
+            324.5248079299927,
+            311.4880084991455,
+            297.77278900146484,
+            316.2048101425171,
+            308.8768005371094,
+            292.8639888763428,
+            311.9040012359619,
+            310.0735902786255
+          ]
+        },
+        {
+          "effective_gbps": 238.20023576275523,
+          "median_us": 2862.451171875,
+          "p20_us": 2858.4167098999023,
+          "p80_us": 2866.792984008789,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 8,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 227278848,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2862.0800018310547,
+            2866.592025756836,
+            2857.369613647461,
+            2862.451171875,
+            2870.476722717285,
+            2864.735984802246,
+            2866.9567108154297,
+            2857.587242126465,
+            2866.752052307129,
+            2867.4047470092773,
+            2859.008026123047,
+            2858.6240768432617,
+            2858.7711334228516,
+            2865.7663345336914,
+            2856.9087982177734
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP256",
+      "useful_bytes": 681836544,
+      "work_tile_counts": [
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156
+      ]
+    },
+    {
+      "case": "routed_w2_fragment_d4352_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        17,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 113639424,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 3568.3601171906453,
+          "median_us": 191.07840061187744,
+          "p20_us": 184.39807891845703,
+          "p80_us": 193.1712031364441,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            185.3503942489624,
+            193.35039854049683,
+            191.07840061187744,
+            182.27200508117676,
+            201.33121013641357,
+            191.08480215072632,
+            182.06720352172852,
+            191.85919761657715,
+            188.78079652786255,
+            183.09760093688965,
+            193.1264042854309,
+            187.80159950256348,
+            184.72319841384888,
+            194.57279443740845,
+            192.10879802703857
+          ]
+        },
+        {
+          "effective_gbps": 2206.28235711128,
+          "median_us": 309.04319286346436,
+          "p20_us": 296.39297008514404,
+          "p80_us": 312.7039909362793,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 227278848,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            305.7663917541504,
+            313.34400177001953,
+            309.04319286346436,
+            296.96640968322754,
+            311.955189704895,
+            313.34400177001953,
+            293.1071996688843,
+            314.5792007446289,
+            305.33759593963623,
+            294.09921169281006,
+            312.54398822784424,
+            310.67519187927246,
+            290.2400016784668,
+            310.4576110839844,
+            307.60960578918457
+          ]
+        },
+        {
+          "effective_gbps": 238.49244983399404,
+          "median_us": 2858.9439392089844,
+          "p20_us": 2856.77059173584,
+          "p80_us": 2867.3958587646484,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 7,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 227278848,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            2857.1264266967773,
+            3102.0992279052734,
+            2853.887939453125,
+            2857.98397064209,
+            2868.998336791992,
+            2866.9952392578125,
+            2866.579246520996,
+            2854.8927307128906,
+            2866.169548034668,
+            2870.3231811523438,
+            2857.3631286621094,
+            2858.9439392089844,
+            2857.7728271484375,
+            2865.3568267822266,
+            2855.34725189209
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 681836544,
+      "work_tile_counts": [
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156,
+        1156
+      ]
+    },
+    {
+      "case": "shared_w13_column_d4352_f128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        68,
+        128,
+        34
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 3551232,
+      "rank": 127,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 324.3963853291435,
+          "median_us": 65.68319797515869,
+          "p20_us": 63.71840000152588,
+          "p80_us": 73.03936123847961,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            63.05279731750488,
+            78.06079983711243,
+            65.39520025253296,
+            64.36480283737183,
+            76.22399926185608,
+            66.00319743156433,
+            63.88480067253113,
+            78.24000120162964,
+            70.32319903373718,
+            62.22720146179199,
+            71.85919880867004,
+            65.15200138092041,
+            62.05440163612366,
+            72.2432017326355,
+            65.68319797515869
+          ]
+        },
+        {
+          "effective_gbps": 111.23183506509737,
+          "median_us": 191.55839681625366,
+          "p20_us": 171.84384107589722,
+          "p80_us": 197.63455629348755,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 7102464,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            187.46240139007568,
+            191.55839681625366,
+            201.7280101776123,
+            170.00960111618042,
+            191.28320217132568,
+            201.15199089050293,
+            172.14080095291138,
+            196.4352011680603,
+            197.54879474639893,
+            169.7343945503235,
+            193.37600469589233,
+            196.97920083999634,
+            170.65600156784058,
+            189.4976019859314,
+            197.97760248184204
+          ]
+        },
+        {
+          "effective_gbps": 16.475956280904832,
+          "median_us": 1293.2415962219238,
+          "p20_us": 1283.3062744140625,
+          "p80_us": 1305.0214576721191,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 7102464,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1307.545566558838,
+            1288.2304191589355,
+            1281.5360069274902,
+            1297.2224235534668,
+            1267.8655624389648,
+            1283.3344459533691,
+            1482.6111793518066,
+            1290.3103828430176,
+            1293.2415962219238,
+            1308.6015701293945,
+            1296.3647842407227,
+            1283.193588256836,
+            1304.3904304504395,
+            1298.9055633544922,
+            1286.8736267089844
+          ]
+        }
+      ],
+      "topology": "shared/FSDP128",
+      "useful_bytes": 21307392,
+      "work_tile_counts": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ]
+    },
+    {
+      "case": "shared_w2_column_d4352_f256",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        34,
+        128,
+        17
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 887808,
+      "rank": 255,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 81.83266217719431,
+          "median_us": 65.09439945220947,
+          "p20_us": 63.8259220123291,
+          "p80_us": 76.32895827293396,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            59.76960062980652,
+            78.27200293540955,
+            63.942402601242065,
+            63.359999656677246,
+            75.76320171356201,
+            64.09599781036377,
+            66.32959842681885,
+            76.87680125236511,
+            64.93440270423889,
+            67.80800223350525,
+            76.99840068817139,
+            65.09439945220947,
+            61.93280220031738,
+            76.19199752807617,
+            64.78719711303711
+          ]
+        },
+        {
+          "effective_gbps": 28.645374851625913,
+          "median_us": 185.95839738845825,
+          "p20_us": 169.36959505081177,
+          "p80_us": 194.93120431900024,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1775616,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            185.06879806518555,
+            186.15679740905762,
+            194.6176052093506,
+            167.09760427474976,
+            180.1792025566101,
+            196.18560075759888,
+            168.63360404968262,
+            185.95839738845825,
+            197.11999893188477,
+            169.38879489898682,
+            220.415997505188,
+            190.5791997909546,
+            169.29279565811157,
+            180.91520071029663,
+            194.45760250091553
+          ]
+        },
+        {
+          "effective_gbps": 4.161932972677504,
+          "median_us": 1279.8975944519043,
+          "p20_us": 1274.369297027588,
+          "p80_us": 1291.7913627624512,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1775616,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1305.1199913024902,
+            1275.5071640014648,
+            1274.4064331054688,
+            1291.5264129638672,
+            1274.2207527160645,
+            1273.151969909668,
+            1287.8527641296387,
+            1279.5007705688477,
+            1274.1567611694336,
+            1292.851161956787,
+            1286.2784385681152,
+            1284.2623710632324,
+            1294.4704055786133,
+            1279.8975944519043,
+            1274.7008323669434
+          ]
+        }
+      ],
+      "topology": "shared/FSDP256",
+      "useful_bytes": 5326848,
+      "work_tile_counts": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "case": "mixed_w13_w2_d4352_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        51,
+        128,
+        4352
+      ],
+      "logical_matrix_shape": [
+        4352,
+        4352
+      ],
+      "parameter_numel": 340918272,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "mixed-w13-w2",
+      "timings": [
+        {
+          "effective_gbps": 4058.396149126711,
+          "median_us": 504.0192127227783,
+          "p20_us": 503.33054542541504,
+          "p80_us": 504.5261001586914,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            503.5967826843262,
+            504.4544219970703,
+            504.2623996734619,
+            504.8128128051758,
+            503.00159454345703,
+            504.02560234069824,
+            503.44958305358887,
+            504.0192127227783,
+            504.8255920410156,
+            503.9680004119873,
+            503.3599853515625,
+            531.3983917236328,
+            503.2063961029053,
+            503.2127857208252,
+            504.204797744751
+          ]
+        },
+        {
+          "effective_gbps": 2789.2177220462063,
+          "median_us": 733.3631992340088,
+          "p20_us": 722.3359870910645,
+          "p80_us": 735.5955028533936,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 681836544,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            729.5040130615234,
+            736.2559795379639,
+            730.950403213501,
+            721.4719772338867,
+            733.7984085083008,
+            732.9792022705078,
+            721.8239784240723,
+            737.2928142547607,
+            733.3631992340088,
+            721.5167999267578,
+            735.430383682251,
+            734.4128131866455,
+            722.4639892578125,
+            738.0671977996826,
+            734.5856189727783
+          ]
+        },
+        {
+          "effective_gbps": 229.5370771519116,
+          "median_us": 8911.456298828125,
+          "p20_us": 8907.264099121094,
+          "p80_us": 8914.671325683594,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 4.76837158203125e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 18,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 681836544,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            8916.831970214844,
+            8913.983917236328,
+            8912.735748291016,
+            8919.225311279297,
+            8918.476867675781,
+            8907.008361816406,
+            8911.456298828125,
+            8914.131164550781,
+            8908.211517333984,
+            8908.992004394531,
+            8899.584197998047,
+            8909.40170288086,
+            8907.328033447266,
+            8898.738861083984,
+            8911.85302734375
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 2045509632,
+      "work_tile_counts": [
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468,
+        3468
+      ]
+    },
+    {
+      "case": "w13_local_d4608",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        72,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 509607936,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w13-local",
+      "timings": [
+        {
+          "effective_gbps": 4070.385503258943,
+          "median_us": 751.1936187744141,
+          "p20_us": 751.0246467590332,
+          "p80_us": 752.2367858886719,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            750.7904052734375,
+            751.0784149169922,
+            752.2175788879395,
+            751.142406463623,
+            751.8208026885986,
+            751.0144233703613,
+            751.6223907470703,
+            752.6336193084717,
+            763.481616973877,
+            750.8287906646729,
+            752.3136138916016,
+            751.4111995697021,
+            751.1936187744141,
+            751.0784149169922,
+            751.0272026062012
+          ]
+        },
+        {
+          "effective_gbps": 4042.8303487611297,
+          "median_us": 756.3136100769043,
+          "p20_us": 756.1215877532959,
+          "p80_us": 756.506872177124,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            756.3263893127441,
+            756.1215877532959,
+            756.3263893127441,
+            756.1215877532959,
+            756.2943935394287,
+            756.5824031829834,
+            756.2880039215088,
+            756.3136100769043,
+            756.5375804901123,
+            756.3263893127441,
+            756.5695762634277,
+            756.499195098877,
+            756.3007831573486,
+            756.1215877532959,
+            755.9487819671631
+          ]
+        },
+        {
+          "effective_gbps": 274.5877629744263,
+          "median_us": 11135.411071777344,
+          "p20_us": 11134.332275390625,
+          "p80_us": 11138.939208984375,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 4.76837158203125e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 28,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 934281216,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            11139.12353515625,
+            11135.040283203125,
+            11134.566497802734,
+            11135.36605834961,
+            11134.99526977539,
+            11141.939544677734,
+            11135.83984375,
+            11133.395385742188,
+            11135.794830322266,
+            11140.262603759766,
+            11131.263732910156,
+            11138.111877441406,
+            11135.411071777344,
+            11132.927703857422,
+            11138.893127441406
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 3057647616,
+      "work_tile_counts": [
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184,
+        5184
+      ]
+    },
+    {
+      "case": "w2_local_d4608",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        36,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 254803968,
+      "rank": 0,
+      "route_kind": "local_complete",
+      "route_type": "w2-row-major",
+      "timings": [
+        {
+          "effective_gbps": 3924.9238597302515,
+          "median_us": 389.516806602478,
+          "p20_us": 388.74239921569824,
+          "p80_us": 394.6534299850464,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            389.516806602478,
+            396.28798961639404,
+            389.734411239624,
+            388.50560188293457,
+            394.4511890411377,
+            389.1200065612793,
+            389.1200065612793,
+            395.87841033935547,
+            388.74239921569824,
+            388.74239921569824,
+            395.46239376068115,
+            388.50560188293457,
+            388.94081115722656,
+            392.78719425201416,
+            389.5616054534912
+          ]
+        },
+        {
+          "effective_gbps": 4160.9251471620255,
+          "median_us": 367.42401123046875,
+          "p20_us": 356.2816095352173,
+          "p80_us": 368.2713508605957,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            365.1520013809204,
+            371.10400199890137,
+            367.61600971221924,
+            354.9952030181885,
+            367.42401123046875,
+            366.3935899734497,
+            356.5632104873657,
+            368.0704116821289,
+            368.0255889892578,
+            354.8863887786865,
+            368.23039054870605,
+            367.2127962112427,
+            355.15520572662354,
+            368.4351921081543,
+            368.64640712738037
+          ]
+        },
+        {
+          "effective_gbps": 261.6894069789451,
+          "median_us": 5842.131042480469,
+          "p20_us": 5840.848617553711,
+          "p80_us": 5846.829986572266,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 22,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 467140608,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            5841.164779663086,
+            5842.131042480469,
+            5847.449493408203,
+            5849.516677856445,
+            5843.193435668945,
+            5840.838241577148,
+            5840.857696533203,
+            5848.281478881836,
+            5844.192123413086,
+            5835.788726806641,
+            5845.049667358398,
+            5841.759872436523,
+            5840.851211547852,
+            5846.675109863281,
+            5837.209701538086
+          ]
+        }
+      ],
+      "topology": "local",
+      "useful_bytes": 1528823808,
+      "work_tile_counts": [
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4608_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        36,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 254803968,
+      "rank": 0,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 3899.9332834107827,
+          "median_us": 392.0128107070923,
+          "p20_us": 389.6127986907959,
+          "p80_us": 395.7196807861328,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            388.87040615081787,
+            395.67999839782715,
+            395.87841033935547,
+            389.683198928833,
+            394.0351963043213,
+            390.5535936355591,
+            389.33119773864746,
+            396.7103958129883,
+            391.9872045516968,
+            392.39680767059326,
+            395.11680603027344,
+            389.93918895721436,
+            388.9472007751465,
+            419.7375774383545,
+            392.0128107070923
+          ]
+        },
+        {
+          "effective_gbps": 1975.249076020933,
+          "median_us": 773.9903926849365,
+          "p20_us": 761.1737632751465,
+          "p80_us": 774.8364734649658,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 509607936,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            771.3088035583496,
+            774.5535850524902,
+            777.1711826324463,
+            761.3120079040527,
+            775.1743793487549,
+            772.7424144744873,
+            758.6175918579102,
+            774.3616104125977,
+            774.7519969940186,
+            760.6207847595215,
+            773.9903926849365,
+            772.5376129150391,
+            756.7232131958008,
+            774.348783493042,
+            775.8080005645752
+          ]
+        },
+        {
+          "effective_gbps": 229.43031146789332,
+          "median_us": 6663.5650634765625,
+          "p20_us": 6660.10986328125,
+          "p80_us": 6666.452331542969,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 15,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 509607936,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            6659.0911865234375,
+            6663.123321533203,
+            6665.004730224609,
+            6675.814056396484,
+            6671.372985839844,
+            6664.403533935547,
+            6672.383880615234,
+            6663.750457763672,
+            6658.080291748047,
+            6663.206481933594,
+            6665.22216796875,
+            6660.364532470703,
+            6657.273864746094,
+            6662.796783447266,
+            6663.5650634765625
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 1528823808,
+      "work_tile_counts": [
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592,
+        2592
+      ]
+    },
+    {
+      "case": "routed_w13_fragment_d4608_ef256",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        18,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 127401984,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w13-fine",
+      "timings": [
+        {
+          "effective_gbps": 3551.1494821153233,
+          "median_us": 215.2575969696045,
+          "p20_us": 210.70591926574707,
+          "p80_us": 219.38815116882324,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            210.54720878601074,
+            220.3711986541748,
+            214.42561149597168,
+            213.61279487609863,
+            220.98560333251953,
+            215.2575969696045,
+            209.9008083343506,
+            218.72000694274902,
+            214.83519077301025,
+            210.13119220733643,
+            227.3792028427124,
+            217.70238876342773,
+            210.74559688568115,
+            219.14238929748535,
+            217.08800792694092
+          ]
+        },
+        {
+          "effective_gbps": 2246.959154748765,
+          "median_us": 340.1983976364136,
+          "p20_us": 325.63711166381836,
+          "p80_us": 342.84031867980957,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 254803968,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            341.811203956604,
+            343.8591957092285,
+            342.630410194397,
+            325.8431911468506,
+            343.6543941497803,
+            342.42560863494873,
+            323.59681129455566,
+            342.6367998123169,
+            339.14880752563477,
+            324.81279373168945,
+            343.667197227478,
+            340.1855945587158,
+            322.5600004196167,
+            338.95039558410645,
+            340.1983976364136
+          ]
+        },
+        {
+          "effective_gbps": 238.55523774533353,
+          "median_us": 3204.3392181396484,
+          "p20_us": 3194.9120712280273,
+          "p80_us": 3211.756820678711,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 7,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 254803968,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            3211.212921142578,
+            3212.9344940185547,
+            3195.065689086914,
+            3188.9408111572266,
+            3211.46240234375,
+            3197.5807189941406,
+            3194.2975997924805,
+            3202.252960205078,
+            3217.1966552734375,
+            3220.275115966797,
+            3204.3392181396484,
+            3206.5536499023438,
+            3202.6561737060547,
+            3209.2159271240234,
+            3184.8831176757812
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP256",
+      "useful_bytes": 764411904,
+      "work_tile_counts": [
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296
+      ]
+    },
+    {
+      "case": "routed_w2_fragment_d4608_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        18,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 127401984,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "row-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 3552.100007505772,
+          "median_us": 215.19999504089355,
+          "p20_us": 209.89567279815674,
+          "p80_us": 217.82526969909668,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            207.85279273986816,
+            219.3471908569336,
+            214.27841186523438,
+            210.70079803466797,
+            218.31679344177246,
+            216.08960628509521,
+            209.72158908843994,
+            220.5631971359253,
+            217.70238876342773,
+            209.93919372558594,
+            216.8895959854126,
+            215.0399923324585,
+            209.55519676208496,
+            216.71679019927979,
+            215.19999504089355
+          ]
+        },
+        {
+          "effective_gbps": 2255.2748847733237,
+          "median_us": 338.9440059661865,
+          "p20_us": 328.4992027282715,
+          "p80_us": 341.8880033493042,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 254803968,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            336.4799976348877,
+            342.195200920105,
+            337.9712104797363,
+            322.77119159698486,
+            339.7631883621216,
+            342.6367998123169,
+            324.40319061279297,
+            341.811203956604,
+            341.20960235595703,
+            322.15681076049805,
+            345.2928066253662,
+            338.9440059661865,
+            329.5232057571411,
+            339.5648002624512,
+            338.9440059661865
+          ]
+        },
+        {
+          "effective_gbps": 238.49998513695604,
+          "median_us": 3205.081558227539,
+          "p20_us": 3192.238121032715,
+          "p80_us": 3209.441375732422,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 12,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 254803968,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            3208.6273193359375,
+            3212.6976013183594,
+            3196.531105041504,
+            3197.7855682373047,
+            3205.5423736572266,
+            3192.448043823242,
+            3188.729667663574,
+            3191.3984298706055,
+            3213.926315307617,
+            3213.2801055908203,
+            3203.276824951172,
+            3207.3535919189453,
+            3207.5584411621094,
+            3205.081558227539,
+            3185.228729248047
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 764411904,
+      "work_tile_counts": [
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296,
+        1296
+      ]
+    },
+    {
+      "case": "shared_w13_column_d4608_f128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        72,
+        128,
+        36
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 3981312,
+      "rank": 127,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w13",
+      "timings": [
+        {
+          "effective_gbps": 370.5798133104707,
+          "median_us": 64.46080207824707,
+          "p20_us": 62.563838958740234,
+          "p80_us": 71.20128154754639,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            56.9599986076355,
+            70.88639736175537,
+            63.923197984695435,
+            60.26880145072937,
+            72.40319848060608,
+            65.20320177078247,
+            61.375999450683594,
+            71.89760208129883,
+            64.3775999546051,
+            64.6336019039154,
+            72.00639843940735,
+            64.46080207824707,
+            64.30720090866089,
+            71.02720141410828,
+            62.860798835754395
+          ]
+        },
+        {
+          "effective_gbps": 123.18822223662005,
+          "median_us": 193.9136028289795,
+          "p20_us": 174.62784051895142,
+          "p80_us": 195.60959815979004,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 7962624,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            191.3151979446411,
+            192.02560186386108,
+            197.61279821395874,
+            170.07360458374023,
+            195.91679573059082,
+            195.0976014137268,
+            173.8752007484436,
+            191.3983941078186,
+            194.758403301239,
+            173.03040027618408,
+            201.22239589691162,
+            195.53279876708984,
+            174.81600046157837,
+            194.6560025215149,
+            193.9136028289795
+          ]
+        },
+        {
+          "effective_gbps": 18.526875995997916,
+          "median_us": 1289.363193511963,
+          "p20_us": 1284.2866897583008,
+          "p80_us": 1293.5910415649414,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 7962624,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1298.316764831543,
+            1292.204761505127,
+            1280.9727668762207,
+            1295.9808349609375,
+            1292.262363433838,
+            1282.975959777832,
+            1292.8704261779785,
+            1295.5007553100586,
+            1282.2400093078613,
+            1286.3231658935547,
+            1293.113613128662,
+            1289.363193511963,
+            1288.8895988464355,
+            1285.2992057800293,
+            1284.614372253418
+          ]
+        }
+      ],
+      "topology": "shared/FSDP128",
+      "useful_bytes": 23887872,
+      "work_tile_counts": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    },
+    {
+      "case": "shared_w2_column_d4608_f256",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        36,
+        128,
+        18
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 995328,
+      "rank": 255,
+      "route_kind": "fragmented",
+      "route_type": "column-fragmented-w2",
+      "timings": [
+        {
+          "effective_gbps": 88.45577390491293,
+          "median_us": 67.51360297203064,
+          "p20_us": 62.6803183555603,
+          "p80_us": 73.77920150756836,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            59.94240045547485,
+            76.33919715881348,
+            67.51360297203064,
+            62.406402826309204,
+            76.78080201148987,
+            70.47039866447449,
+            62.68159747123718,
+            76.94079875946045,
+            69.51680183410645,
+            62.67520189285278,
+            73.13920259475708,
+            65.29920101165771,
+            66.91840291023254,
+            72.58880138397217,
+            65.29920101165771
+          ]
+        },
+        {
+          "effective_gbps": 30.722023245223035,
+          "median_us": 194.38719749450684,
+          "p20_us": 175.25888204574585,
+          "p80_us": 196.4582371711731,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1990656,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            196.6528058052063,
+            196.4095950126648,
+            195.37919759750366,
+            175.763201713562,
+            193.8431978225708,
+            193.97120475769043,
+            173.2416033744812,
+            195.76959609985352,
+            193.04959774017334,
+            171.05920314788818,
+            203.73759269714355,
+            194.95680332183838,
+            167.22559928894043,
+            199.99359846115112,
+            194.38719749450684
+          ]
+        },
+        {
+          "effective_gbps": 4.640818054668768,
+          "median_us": 1286.8351936340332,
+          "p20_us": 1279.0335845947266,
+          "p80_us": 1291.0758209228516,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 1990656,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            1288.4480476379395,
+            1285.9199523925781,
+            1276.5952110290527,
+            1295.8463668823242,
+            1284.0191841125488,
+            1279.321575164795,
+            1304.7103881835938,
+            1274.4832038879395,
+            1289.7151947021484,
+            1295.7759857177734,
+            1289.5487785339355,
+            1277.8816223144531,
+            1280.4736137390137,
+            1286.8351936340332,
+            1289.900779724121
+          ]
+        }
+      ],
+      "topology": "shared/FSDP256",
+      "useful_bytes": 5971968,
+      "work_tile_counts": [
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "case": "mixed_w13_w2_d4608_ef128",
+      "cautious_wd": true,
+      "layers": 12,
+      "local_shape": [
+        54,
+        128,
+        4608
+      ],
+      "logical_matrix_shape": [
+        4608,
+        4608
+      ],
+      "parameter_numel": 382205952,
+      "rank": 1,
+      "route_kind": "fragmented",
+      "route_type": "mixed-w13-w2",
+      "timings": [
+        {
+          "effective_gbps": 4084.7469781981467,
+          "median_us": 561.414384841919,
+          "p20_us": 561.1161422729492,
+          "p80_us": 561.900806427002,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 0,
+          "provenance": "Dion production EMA1 route-level persistent grid",
+          "provider": "current_ema1",
+          "samples_us": [
+            561.3632202148438,
+            560.9151840209961,
+            562.6175880432129,
+            561.1519813537598,
+            561.7728233337402,
+            561.6127967834473,
+            561.7792129516602,
+            561.414384841919,
+            560.972785949707,
+            560.9536170959473,
+            561.1775875091553,
+            581.8431854248047,
+            561.7216110229492,
+            561.3823890686035,
+            562.3871803283691
+          ]
+        },
+        {
+          "effective_gbps": 2842.8014450807423,
+          "median_us": 806.6816329956055,
+          "p20_us": 802.7276992797852,
+          "p80_us": 812.0716667175293,
+          "parity": {
+            "exact": true,
+            "max_abs_difference": 0.0,
+            "maximum_ulp": 0,
+            "mismatch_elements": 0,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 764411904,
+          "provenance": "Frozen ABI-v6 TorchInductor row-table apply",
+          "provider": "retired_torchinductor_v6",
+          "samples_us": [
+            806.0735702514648,
+            814.8991584777832,
+            805.6447982788086,
+            801.9647598266602,
+            811.8271827697754,
+            806.6816329956055,
+            801.9647598266602,
+            811.0400199890137,
+            809.9776268005371,
+            802.400016784668,
+            813.2608413696289,
+            809.772777557373,
+            802.8096199035645,
+            813.0496025085449,
+            805.2736282348633
+          ]
+        },
+        {
+          "effective_gbps": 231.32861806835416,
+          "median_us": 9913.324737548828,
+          "p20_us": 9909.452819824219,
+          "p80_us": 9916.610717773438,
+          "parity": {
+            "exact": false,
+            "max_abs_difference": 2.384185791015625e-07,
+            "maximum_ulp": 1,
+            "mismatch_elements": 22,
+            "within_one_ulp": true
+          },
+          "peak_temporary_bytes": 764411904,
+          "provenance": "Explicit FP32 PyTorch intermediates and row operations",
+          "provider": "torch_unfused",
+          "samples_us": [
+            9921.151733398438,
+            9915.827178955078,
+            9918.399810791016,
+            9913.324737548828,
+            9908.051300048828,
+            9914.502716064453,
+            9905.74722290039,
+            9909.881591796875,
+            9912.960052490234,
+            9911.551666259766,
+            9909.651184082031,
+            9914.6240234375,
+            9916.185760498047,
+            9918.310546875,
+            9908.659362792969
+          ]
+        }
+      ],
+      "topology": "E512/EP8/eFSDP128",
+      "useful_bytes": 2293235712,
+      "work_tile_counts": [
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888,
+        3888
+      ]
+    }
+  ],
+  "settings": {
+    "adjusted_lr": 0.002,
+    "base_lr": 0.001,
+    "inner_repeats": 5,
+    "layers": 12,
+    "samples": 15,
+    "suite": "full",
+    "warmup": 5,
+    "weight_decay": 0.1
+  },
+  "timestamp": "2026-08-13 23:48:47 UTC"
+}
