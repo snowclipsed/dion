@@ -6,7 +6,7 @@ from collections import defaultdict
 from itertools import chain
 from torch import Tensor
 from torch.distributed import ProcessGroup
-from torch.distributed.tensor import DTensor
+from torch.distributed.tensor import DTensor, Shard
 from torch.optim.optimizer import Optimizer, ParamsT
 from typing import Callable, Generator, List, Optional, Protocol
 
@@ -18,6 +18,7 @@ from .newton_schulz_triton import (
 from .polar_express import polar_express, polar_express_triton
 from .opt_utils import AsyncRuntime, AsyncTask, to_local
 from .scalar_opts import adamw_update_foreach_async, lion_update_foreach_async
+from .matrix_layout import MatrixLayoutSpec
 
 
 @dataclass(frozen=True)
@@ -192,9 +193,23 @@ class DistributedOrthoBase(Optimizer):
         use_triton: bool = False,
         use_polar_express: bool = True,
         newton_schulz_func: Optional[Callable] = None,
+        max_inflight_workspace_bytes: Optional[int] = None,
     ):
         super().__init__(params, defaults)
         self._algo_name = algo_name
+        if (
+            max_inflight_workspace_bytes is not None
+            and (
+                not isinstance(max_inflight_workspace_bytes, int)
+                or isinstance(max_inflight_workspace_bytes, bool)
+                or max_inflight_workspace_bytes <= 0
+            )
+        ):
+            raise ValueError(
+                "max_inflight_workspace_bytes must be a positive integer or "
+                f"None, got {max_inflight_workspace_bytes!r}"
+            )
+        self._max_inflight_workspace_bytes = max_inflight_workspace_bytes
 
         # Each distinct param shape triggers a Newton-Schulz recompile, so
         # many-layer (MoE) models blow past the default dynamo cache. Raise
@@ -277,8 +292,31 @@ class DistributedOrthoBase(Optimizer):
         lion_tasks = self._create_lion_tasks(lion_groups)
         adamw_tasks = self._create_adamw_tasks(adamw_groups)
 
-        all_tasks = chain(ortho_tasks, lion_tasks, adamw_tasks)
-        runtime = AsyncRuntime(all_tasks, max_concurrent_tasks=3)
+        # Task construction is lazy: no task generator runs until AsyncRuntime
+        # admits it.  Materializing the lightweight task descriptors here lets
+        # the default policy derive a topology-aware byte budget before any
+        # temporary expert-master workspace is allocated.
+        all_tasks = list(chain(ortho_tasks, lion_tasks, adamw_tasks))
+        workspace_budget = self._max_inflight_workspace_bytes
+        if workspace_budget is None:
+            workspace_budget = max(
+                (task.workspace_bytes for task in all_tasks),
+                default=0,
+            ) or None
+        elif any(
+            task.workspace_bytes > workspace_budget for task in all_tasks
+        ):
+            largest = max(task.workspace_bytes for task in all_tasks)
+            raise ValueError(
+                "an async task workspace exceeds the optimizer budget: "
+                f"largest_task={largest}, budget={workspace_budget}"
+            )
+
+        runtime = AsyncRuntime(
+            all_tasks,
+            max_concurrent_tasks=3,
+            max_workspace_bytes=workspace_budget,
+        )
         runtime.run()
 
         return loss
@@ -300,6 +338,53 @@ class DistributedOrthoBase(Optimizer):
         """
         if not isinstance(param, DTensor):
             return _LOCAL_SHARD_INFO
+
+        layout_spec = group.get("matrix_layout_spec")
+        if layout_spec is not None:
+            if not isinstance(layout_spec, MatrixLayoutSpec):
+                raise TypeError("matrix_layout_spec must be a MatrixLayoutSpec")
+            names = param.device_mesh.mesh_dim_names
+            if names is None or layout_spec.fsdp_mesh_dim_name not in names:
+                raise ValueError(
+                    f"expert master expects FSDP mesh dimension "
+                    f"{layout_spec.fsdp_mesh_dim_name!r}, got {names}"
+                )
+            mesh_dim = names.index(layout_spec.fsdp_mesh_dim_name)
+            placement = param.placements[mesh_dim]
+            world_size = param.device_mesh.size(mesh_dim)
+            if world_size != layout_spec.fsdp_degree:
+                raise ValueError(
+                    f"expert master planned FSDP degree "
+                    f"{layout_spec.fsdp_degree}, got {world_size}"
+                )
+            if world_size == 1:
+                return _LOCAL_SHARD_INFO
+            if not isinstance(placement, Shard):
+                raise ValueError(
+                    "expert master FSDP placement must be a Shard, got "
+                    f"{placement}"
+                )
+            shard_dim = placement.dim % param.ndim
+            if shard_dim != layout_spec.parameter_shard_dimension:
+                raise ValueError(
+                    "expert master planned "
+                    f"Shard({layout_spec.parameter_shard_dimension}), "
+                    f"got {placement}"
+                )
+            mesh = param.device_mesh
+            return ShardInfo(
+                is_batch_sharded=any(
+                    other.is_shard()
+                    and index != mesh_dim
+                    and mesh.size(index) > 1
+                    for index, other in enumerate(param.placements)
+                ),
+                is_matrix_sharded=True,
+                sharded_tensor_dim=shard_dim,
+                process_group=mesh.get_group(mesh_dim),
+                device_rank=mesh.get_local_rank(mesh_dim),
+                world_size=world_size,
+            )
 
         shard_placements = [
             (i, p)

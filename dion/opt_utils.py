@@ -2,7 +2,7 @@ import torch
 from collections import defaultdict
 from torch import Tensor
 from torch.distributed.tensor import DTensor
-from typing import Generator, List, Optional, Union
+from typing import Generator, Iterable, List, Optional, Union
 
 
 def to_local(tensor: Union[Tensor, List[Tensor]]) -> Union[Tensor, List[Tensor]]:
@@ -82,13 +82,29 @@ class AsyncTask:
     This is used to allow other tasks to run while waiting for distributed operations.
     """
 
-    def __init__(self, generator: Generator[None, None, None]):
+    def __init__(
+        self,
+        generator: Generator[None, None, None],
+        *,
+        workspace_bytes: int = 0,
+    ):
+        if (
+            not isinstance(workspace_bytes, int)
+            or isinstance(workspace_bytes, bool)
+            or workspace_bytes < 0
+        ):
+            raise ValueError(
+                f"workspace_bytes must be a nonnegative integer, got "
+                f"{workspace_bytes!r}"
+            )
         self._generator = generator
-        self.run()  # Start running the generator
+        self.workspace_bytes = workspace_bytes
+        self.started = False
 
     def run(self) -> bool:
         # Run the next step of the async task.
         # Returns True if the task is still running and False if completed.
+        self.started = True
         try:
             next(self._generator)
             return True
@@ -103,13 +119,28 @@ class AsyncRuntime:
     """
 
     def __init__(
-        self, task_gen: Generator["AsyncTask", None, None], max_concurrent_tasks: int
+        self,
+        task_gen: Iterable["AsyncTask"],
+        max_concurrent_tasks: int,
+        max_workspace_bytes: Optional[int] = None,
     ):
-        # Initialize runtime with a generator that produces AsyncTask objects
         if max_concurrent_tasks <= 0:
             raise ValueError(f"{max_concurrent_tasks=} cannot be <= 0")
-        self._task_gen = task_gen
+        if (
+            max_workspace_bytes is not None
+            and (
+                not isinstance(max_workspace_bytes, int)
+                or isinstance(max_workspace_bytes, bool)
+                or max_workspace_bytes <= 0
+            )
+        ):
+            raise ValueError(
+                "max_workspace_bytes must be a positive integer or None, got "
+                f"{max_workspace_bytes!r}"
+            )
+        self._task_gen = iter(task_gen)
         self._max_concurrent_tasks = max_concurrent_tasks
+        self._max_workspace_bytes = max_workspace_bytes
 
     def _get_next_task(self) -> Optional["AsyncTask"]:
         try:
@@ -122,18 +153,42 @@ class AsyncRuntime:
         # Run the event loop until all tasks are completed
         have_new_tasks = True
         previous_tasks: List["AsyncTask"] = []
+        pending_task: Optional["AsyncTask"] = None
 
-        while have_new_tasks or previous_tasks:
-            # See if we can add another task
+        while have_new_tasks or pending_task is not None or previous_tasks:
             running_tasks = []
-            if have_new_tasks and len(previous_tasks) < self._max_concurrent_tasks:
-                new_task = self._get_next_task()
-                if new_task is not None:
-                    # Add new task to the queue
-                    running_tasks.append(new_task)
-                else:
-                    # No more tasks left
+            active_workspace_bytes = sum(
+                task.workspace_bytes for task in previous_tasks
+            )
+
+            if (
+                pending_task is None
+                and have_new_tasks
+                and len(previous_tasks) < self._max_concurrent_tasks
+            ):
+                pending_task = self._get_next_task()
+                if pending_task is None:
                     have_new_tasks = False
+
+            if (
+                pending_task is not None
+                and len(previous_tasks) < self._max_concurrent_tasks
+            ):
+                fits_workspace = (
+                    self._max_workspace_bytes is None
+                    or active_workspace_bytes + pending_task.workspace_bytes
+                    <= self._max_workspace_bytes
+                )
+                if fits_workspace:
+                    if pending_task.run():
+                        running_tasks.append(pending_task)
+                    pending_task = None
+                elif not previous_tasks:
+                    raise ValueError(
+                        "async task workspace exceeds the runtime budget: "
+                        f"task={pending_task.workspace_bytes}, "
+                        f"budget={self._max_workspace_bytes}"
+                    )
 
             # Run all previous tasks for one step
             for task in previous_tasks:
