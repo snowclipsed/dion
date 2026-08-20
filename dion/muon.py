@@ -21,9 +21,11 @@ from .megabatch_base import (
 )
 from .opt_utils import AsyncTask, to_local
 from .matrix_layout import (
+    AllToAllPhasePlan,
     allocate_expert_master_workspaces,
     allocate_local_expert_master_workspace,
     apply_expert_master_update,
+    ExpertMasterCollectiveBinding,
     ExpertMasterRoute,
     FragmentedExpertMasterRoute,
     get_expert_master_route,
@@ -40,6 +42,52 @@ from .kernels.expert_master_prepare import ExpertMasterPrepareBinding
 
 
 logger = logging.getLogger(__name__)
+
+
+def _all_to_all_single_with_route_participation(
+    output: Tensor,
+    input: Tensor,
+    *,
+    route: FragmentedExpertMasterRoute,
+    phase: AllToAllPhasePlan,
+    binding: ExpertMasterCollectiveBinding,
+    process_group: ProcessGroup,
+) -> Generator[None, None, None]:
+    """Run one async A2A with persistent controls only on fully idle ranks.
+
+    Inputs
+    ------
+    output [real output elements] : Useful receive workspace, possibly empty.
+    input [real input elements] : Useful route payload, possibly empty.
+    route [fragmented route] : Static rank ownership and participation plan.
+    phase [phase] : Forward or reverse augmented split contract.
+    binding [binding] : Persistent one-element send and idle-sink receive storage.
+    process_group [group] : FSDP collective process group.
+
+    Outputs
+    -------
+    output [real output elements] : Real payload received without repacking.
+    yield [one async point] : Allows Dion's task runtime to overlap the work.
+    return [None] : Persistent controls remain outside logical optimizer data.
+    """
+
+    collective_input, collective_output = binding.bind(
+        route,
+        phase,
+        input,
+        output,
+    )
+    work = torch.distributed.all_to_all_single(
+        collective_output,
+        collective_input,
+        output_split_sizes=list(phase.output_split_sizes),
+        input_split_sizes=list(phase.input_split_sizes),
+        group=process_group,
+        async_op=True,
+    )
+    yield
+    assert work is not None
+    work.wait()
 
 
 def _expert_master_prewarm_inputs(
@@ -205,6 +253,9 @@ class Muon(DistributedOrthoBase):
         self._expert_master_apply_bindings: dict[
             tuple[int, ...], ExpertMasterApplyBinding
         ] = {}
+        self._expert_master_collective_bindings: dict[
+            tuple[int, ...], ExpertMasterCollectiveBinding
+        ] = {}
         self._prewarm_matrix_layout_specs()
 
     @torch.no_grad()
@@ -288,6 +339,13 @@ class Muon(DistributedOrthoBase):
             )
             self._expert_master_prepare_bindings[binding_key] = prepare_binding
             self._expert_master_apply_bindings[binding_key] = apply_binding
+            if isinstance(route, FragmentedExpertMasterRoute):
+                self._expert_master_collective_bindings[binding_key] = (
+                    ExpertMasterCollectiveBinding(
+                        route,
+                        local_parameter.device,
+                    )
+                )
             momentum = torch.tensor(group["mu"])
             base_lr = torch.tensor(group["lr"])
             adjusted_lr = _adjust_expert_master_lr(
@@ -462,6 +520,7 @@ class Muon(DistributedOrthoBase):
                 matrix_layout_route = None
                 expert_master_prepare_binding = None
                 expert_master_apply_binding = None
+                expert_master_collective_binding = None
                 workspace_bytes = 0
                 if selected_spec is not None:
                     local_gradient = to_local(gradients[0])
@@ -498,6 +557,23 @@ class Muon(DistributedOrthoBase):
                         self._expert_master_apply_bindings[binding_key] = (
                             expert_master_apply_binding
                         )
+                    if isinstance(
+                        matrix_layout_route,
+                        FragmentedExpertMasterRoute,
+                    ):
+                        expert_master_collective_binding = (
+                            self._expert_master_collective_bindings.get(binding_key)
+                        )
+                        if expert_master_collective_binding is None:
+                            expert_master_collective_binding = (
+                                ExpertMasterCollectiveBinding(
+                                    matrix_layout_route,
+                                    local_gradient.device,
+                                )
+                            )
+                            self._expert_master_collective_bindings[binding_key] = (
+                                expert_master_collective_binding
+                            )
 
                 yield AsyncTask(
                     muon_update_megabatch_async(
@@ -514,6 +590,9 @@ class Muon(DistributedOrthoBase):
                             expert_master_prepare_binding
                         ),
                         expert_master_apply_binding=expert_master_apply_binding,
+                        expert_master_collective_binding=(
+                            expert_master_collective_binding
+                        ),
                         **common_args,
                     ),
                     workspace_bytes=workspace_bytes,
@@ -545,10 +624,47 @@ def muon_update_megabatch_async(
         ExpertMasterPrepareBinding
     ] = None,
     expert_master_apply_binding: Optional[ExpertMasterApplyBinding] = None,
+    expert_master_collective_binding: Optional[
+        ExpertMasterCollectiveBinding
+    ] = None,
 ) -> Generator[None, None, None]:
-    """
-    Mega-batched Muon update: processes ALL same-shape parameters in one
-    communication round instead of world_size-sized batches.
+    """Update one same-shape Muon megabatch with at most one collective round.
+
+    Inputs
+    ------
+    X [N, local_parameter_shape] : Mutable parameters or parameter DTensors.
+    G [N, local_parameter_shape] : Current gradients or gradient DTensors.
+    M [N, local_parameter_shape] : Mutable momentum states or state DTensors.
+    lr [scalar] : Unadjusted learning rate.
+    momentum [scalar] : Runtime momentum coefficient.
+    weight_decay [scalar] : Decoupled weight-decay coefficient.
+    epsilon [scalar] : Newton--Schulz stabilization value.
+    nesterov [scalar] : Whether preparation emits the Nesterov update.
+    flatten [scalar] : Whether the generic path flattens logical matrices.
+    matrix_layout [scalar] : Generic-path logical orientation identifier.
+    adjust_lr [scalar] : Optional learning-rate adjustment policy.
+    device_rank [scalar] : Rank inside the optimizer communication group.
+    world_size [scalar] : Optimizer communication-group size.
+    shard_dim [scalar] : Optional generic-path parameter shard dimension.
+    process_group [scalar] : Optional optimizer process group.
+    newton_schulz_func [callable] : Optional orthogonalization implementation.
+    cautious_wd [scalar] : Whether decay uses the cautious sign mask.
+    matrix_layout_handler [handler] : Optional legacy prepared-layout adapter.
+    matrix_layout_spec [layout] : Optional expert physical-layout contract.
+    matrix_layout_route [route] : Optional prebuilt expert route for this rank.
+    expert_master_prepare_binding [binding] : Optional persistent G/M pointer
+        table for the expert prepare kernel.
+    expert_master_apply_binding [binding] : Optional persistent parameter
+        pointer table for the expert apply kernel.
+    expert_master_collective_binding [binding] : Optional persistent idle-rank
+        control storage for the expert forward and reverse all-to-alls.
+
+    Outputs
+    -------
+    X [N, local_parameter_shape] : Parameters updated in place.
+    M [N, local_parameter_shape] : Momentum states updated in place.
+    yield [None] : One scheduling point after each asynchronous collective.
+    return [None] : No optimizer update tensor is retained after application.
     """
     N = len(X)
     assert N == len(G) == len(M)
@@ -601,13 +717,16 @@ def muon_update_megabatch_async(
                 out=workspace,
                 binding=expert_master_prepare_binding,
             )
-            logical_update = muon_update_newton_schulz(
-                logical_input,
-                newton_schulz_func=newton_schulz_func,
-                flatten=False,
-                epsilon=epsilon,
-                matrix_layout=NATIVE_MATRIX_LAYOUT,
-            )
+            if route.owned_matrix_count:
+                logical_update = muon_update_newton_schulz(
+                    logical_input,
+                    newton_schulz_func=newton_schulz_func,
+                    flatten=False,
+                    epsilon=epsilon,
+                    matrix_layout=NATIVE_MATRIX_LAYOUT,
+                )
+            else:
+                logical_update = logical_input
             adjusted_lr = _adjust_expert_master_lr(
                 lr,
                 matrix_layout_spec,
@@ -627,6 +746,13 @@ def muon_update_megabatch_async(
             return
 
         assert isinstance(route, FragmentedExpertMasterRoute)
+        if expert_master_collective_binding is None:
+            # Muon construction prewarms this binding in training. The fallback
+            # keeps direct calls correct without changing the steady-state path.
+            expert_master_collective_binding = ExpertMasterCollectiveBinding(
+                route,
+                local_gradients[0].device,
+            )
         workspace_a, workspace_b = allocate_expert_master_workspaces(
             route,
             local_gradients[0].device,
@@ -643,17 +769,14 @@ def muon_update_megabatch_async(
         send_flat = send.reshape(-1)
         if process_group is not None and world_size > 1:
             received = workspace_b.narrow(0, 0, route.receive_numel)
-            work = torch.distributed.all_to_all_single(
+            yield from _all_to_all_single_with_route_participation(
                 received,
                 send_flat,
-                output_split_sizes=list(route.output_split_sizes),
-                input_split_sizes=list(route.input_split_sizes),
-                group=process_group,
-                async_op=True,
+                route=route,
+                phase=route.collective_plan.forward,
+                binding=expert_master_collective_binding,
+                process_group=process_group,
             )
-            yield
-            work.wait()
-            del work
         else:
             received = workspace_b.narrow(0, 0, route.receive_numel)
             received.copy_(send_flat)
@@ -694,17 +817,14 @@ def muon_update_megabatch_async(
         del logical_input, logical_update
         if process_group is not None and world_size > 1:
             reverse_received = workspace_a.narrow(0, 0, route.send_numel)
-            work = torch.distributed.all_to_all_single(
+            yield from _all_to_all_single_with_route_participation(
                 reverse_received,
                 reverse_send,
-                output_split_sizes=list(route.input_split_sizes),
-                input_split_sizes=list(route.output_split_sizes),
-                group=process_group,
-                async_op=True,
+                route=route,
+                phase=route.collective_plan.reverse,
+                binding=expert_master_collective_binding,
+                process_group=process_group,
             )
-            yield
-            work.wait()
-            del work
         else:
             reverse_received = workspace_a.narrow(0, 0, route.send_numel)
             reverse_received.copy_(reverse_send)

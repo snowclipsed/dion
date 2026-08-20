@@ -60,7 +60,9 @@ class ExpertMasterPrepareSchedule:
 
     Fields
     ------
+    local_row_count [scalar] : Useful physical rows per layer on this rank.
     local_columns [scalar] : BF16 column width of the rank-local physical shard.
+    destination_row_count [scalar] : Useful rows in the shared route workspace.
     atom_rows [scalar] : Rows in one indivisible physical routing atom.
     vector_elements [scalar] : BF16 elements in one aligned packet.
     vectors_per_work_tile [scalar] : Target packet capacity of one warp tile.
@@ -68,7 +70,9 @@ class ExpertMasterPrepareSchedule:
     work_tile_counts [layer_count] : Record count contributed by each layer.
     """
 
+    local_row_count: int
     local_columns: int
+    destination_row_count: int
     atom_rows: int
     vector_elements: int
     vectors_per_work_tile: int
@@ -175,7 +179,9 @@ class ExpertMasterPrepareSchedule:
         """
 
         return ExpertMasterPrepareSchedule(
+            local_row_count=self.local_row_count,
             local_columns=self.local_columns,
+            destination_row_count=self.destination_row_count,
             atom_rows=self.atom_rows,
             vector_elements=self.vector_elements,
             vectors_per_work_tile=self.vectors_per_work_tile,
@@ -458,10 +464,12 @@ def compile_expert_master_prepare_schedule(
         raise ValueError("source/destination layer counts must match")
     if not source_rows_by_layer:
         raise ValueError("expert-master preparation requires at least one layer")
-    if local_row_count <= 0 or local_columns <= 0:
-        raise ValueError("local row and column counts must be positive")
-    if destination_row_count <= 0:
-        raise ValueError("destination row count must be positive")
+    if local_row_count < 0 or local_columns <= 0:
+        raise ValueError(
+            "local row count must be nonnegative and columns must be positive"
+        )
+    if destination_row_count < 0:
+        raise ValueError("destination row count must be nonnegative")
 
     atom_elements = config.atom_rows * local_columns
     if atom_elements % config.vector_elements:
@@ -518,7 +526,9 @@ def compile_expert_master_prepare_schedule(
         flattened_tiles.append(torch.cat((layer_column, layer_tiles), dim=1))
 
     return ExpertMasterPrepareSchedule(
+        local_row_count=local_row_count,
         local_columns=local_columns,
+        destination_row_count=destination_row_count,
         atom_rows=config.atom_rows,
         vector_elements=config.vector_elements,
         vectors_per_work_tile=config.vectors_per_work_tile,

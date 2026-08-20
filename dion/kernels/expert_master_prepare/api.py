@@ -178,9 +178,13 @@ def launch_expert_master_prepare(
 
     Inputs
     ------
-    gradients [layer_count, local_rows, local_columns] : Physical gradients.
-    momentums [layer_count, local_rows, local_columns] : Mutable momentum states.
-    output [destination_rows, local_columns] : Logical/send-order BF16 workspace.
+    gradients [layer_count, ..., local_columns] : Contiguous physical BF16
+        gradients. Only the first ``schedule.local_row_count`` flattened rows
+        are useful; any complete-row suffix is padding and is not read.
+    momentums [layer_count, ..., local_columns] : Mutable physical BF16
+        momentum states with the same useful prefix and untouched padding suffix.
+    output [schedule.destination_row_count, local_columns] : Exact compact
+        logical/send-order BF16 workspace; it contains no padding rows.
     schedule [schedule] : Device-ready flattened layer-aware work queue.
     momentum_coefficient [scalar] : Runtime Muon momentum coefficient ``mu``.
     nesterov [scalar] : Compile-time Nesterov arithmetic selection.
@@ -189,8 +193,10 @@ def launch_expert_master_prepare(
 
     Outputs
     -------
-    momentums [layer_count, local_rows, local_columns] : Updated in place.
-    output [destination_rows, local_columns] : Receives route-ordered BF16 U.
+    momentums [layer_count, ..., local_columns] : Useful prefixes updated in
+        place; physical padding suffixes remain untouched.
+    output [schedule.destination_row_count, local_columns] : Receives only
+        useful route-ordered BF16 U rows.
     return [binding] : Binding used by the asynchronous launch.
     """
 
@@ -212,6 +218,9 @@ def launch_expert_master_prepare(
     if device.type != "cuda":
         raise ValueError("gradient must be a CUDA tensor")
     expected_shape = gradients[0].shape
+    useful_elements_per_layer = (
+        schedule.local_row_count * schedule.local_columns
+    )
     for layer, (gradient, momentum) in enumerate(
         zip(gradients, momentums, strict=True)
     ):
@@ -231,8 +240,22 @@ def launch_expert_master_prepare(
             raise ValueError("all gradient shapes must match")
         if momentum.shape != expected_shape:
             raise ValueError("gradient and momentum shapes must match")
+        if not gradient.ndim or gradient.shape[-1] != schedule.local_columns:
+            raise ValueError(
+                "gradient trailing dimension must match schedule columns: "
+                f"{tuple(gradient.shape)} vs {schedule.local_columns}"
+            )
         if gradient.numel() % config.vector_elements:
             raise ValueError("gradients must contain complete 128-bit packets")
+        if gradient.numel() < useful_elements_per_layer:
+            raise ValueError(
+                "gradient storage is smaller than the scheduled useful prefix: "
+                f"{gradient.numel()} < {useful_elements_per_layer}"
+            )
+        if gradient.numel() % schedule.local_columns:
+            raise ValueError(
+                "gradient storage must contain complete physical rows"
+            )
 
     _validate_bf16_flat_tensor(
         output,
@@ -240,6 +263,14 @@ def launch_expert_master_prepare(
         device=device,
         alignment_bytes=config.output_alignment_bytes,
     )
+    expected_output_elements = (
+        schedule.destination_row_count * schedule.local_columns
+    )
+    if output.numel() != expected_output_elements:
+        raise ValueError(
+            "output must match the scheduled useful destination exactly: "
+            f"{output.numel()} != {expected_output_elements}"
+        )
     if schedule.atom_elements <= 0 or schedule.atom_elements % config.vector_elements:
         raise ValueError("schedule atoms must contain complete 128-bit packets")
     work_tiles = schedule.work_tiles
@@ -254,13 +285,16 @@ def launch_expert_master_prepare(
         )
     if not work_tiles.is_contiguous():
         raise ValueError("work_tiles must be contiguous")
-    if schedule.work_tile_count == 0:
-        raise ValueError("expert-master route schedule must not be empty")
-
     if binding is None:
         binding = ExpertMasterPrepareBinding(schedule.layer_count, device)
     elif binding.layer_count != schedule.layer_count or binding.device != device:
         raise ValueError("pointer binding does not match the route")
+    if schedule.work_tile_count == 0:
+        if schedule.local_row_count or schedule.destination_row_count:
+            raise ValueError(
+                "only a zero-row expert-master route may have no work tiles"
+            )
+        return binding
     layer_pointers = binding.bind(gradients, momentums)
 
     compiled = get_compiled_expert_master_prepare(

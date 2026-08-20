@@ -39,9 +39,14 @@ from .kernels.expert_master_prepare.schedule import (
 # This version is part of both the declarative layout contract and the
 # TorchDynamo/AOTAutograd compilation boundary.  Bump it whenever a cached
 # expert-master runner must not be reused by a newer Dion build.
-EXPERT_MASTER_COMPILE_ABI = 7
+EXPERT_MASTER_COMPILE_ABI = 8
 
 _BF16_ELEMENT_SIZE = 2
+_BF16_GATHER_MODE = "bf16_gather"
+_MXFP8_GATHER_MODE = "mxfp8_gather"
+_SUPPORTED_GATHER_MODES = frozenset(
+    (_BF16_GATHER_MODE, _MXFP8_GATHER_MODE)
+)
 
 
 class PhysicalShardAxis(str, Enum):
@@ -112,7 +117,23 @@ class MatrixRegionSpec:
 
 @dataclass(frozen=True)
 class MatrixLayoutSpec:
-    """Static expert-master layout consumed as a Dion compilation key."""
+    """Static expert-master layout consumed as a Dion compilation key.
+
+    Inputs
+    ------
+    physical_shape [slabs, 128, columns] : EP-local useful-plus-padding storage.
+    shard_axis [scalar] : Physical axis divided across the FSDP group.
+    fsdp_degree [scalar] : Number of equal physical shards.
+    fsdp_mesh_dim_name [scalar] : Named DeviceMesh dimension that owns FSDP.
+    parameter_shard_dimension [scalar] : Global Parameter dimension sharded.
+    regions [region_count] : Ordered useful physical-to-logical row regions.
+    gather_mode [scalar] : Weight-transport contract selected by TorchTitan.
+    version [scalar] : Compile ABI that invalidates stale route/kernel caches.
+
+    Outputs
+    -------
+    self [layout] : Immutable useful, padding, sharding, and routing contract.
+    """
 
     physical_shape: tuple[int, int, int]
     shard_axis: PhysicalShardAxis
@@ -120,7 +141,7 @@ class MatrixLayoutSpec:
     fsdp_mesh_dim_name: str
     parameter_shard_dimension: int
     regions: tuple[MatrixRegionSpec, ...]
-    gather_mode: str = "bf16_gather"
+    gather_mode: str = _BF16_GATHER_MODE
     version: int = EXPERT_MASTER_COMPILE_ABI
 
     def __post_init__(self) -> None:
@@ -158,9 +179,11 @@ class MatrixLayoutSpec:
             )
         if not self.fsdp_mesh_dim_name:
             raise ValueError("fsdp_mesh_dim_name must be non-empty")
-        if self.gather_mode != "bf16_gather":
+        if self.gather_mode not in _SUPPORTED_GATHER_MODES:
             raise ValueError(
-                "Dion currently implements only the bf16_gather master layout"
+                "unsupported expert-master gather mode: "
+                f"expected one of {sorted(_SUPPORTED_GATHER_MODES)}, "
+                f"got {self.gather_mode!r}"
             )
         if not self.regions:
             raise ValueError("matrix layout must contain at least one region")
@@ -178,11 +201,31 @@ class MatrixLayoutSpec:
                     "one physical bucket must describe one logical matrix shape"
                 )
             expected_start = region.stop_row
-        if expected_start != self.physical_rows:
+        if expected_start > self.physical_rows:
             raise ValueError(
                 f"regions cover {expected_start} rows, physical storage has "
                 f"{self.physical_rows}"
             )
+        if (
+            self.gather_mode == _BF16_GATHER_MODE
+            and expected_start != self.physical_rows
+        ):
+            raise ValueError("bf16_gather expert masters must not contain padding")
+        if self.gather_mode == _MXFP8_GATHER_MODE:
+            if self.shard_axis is not PhysicalShardAxis.ROWS:
+                raise ValueError("mxfp8_gather expert masters must shard slabs")
+            if self.physical_shape[2] % 128:
+                raise ValueError(
+                    "mxfp8_gather row width must contain complete 128-column "
+                    "scale atoms"
+                )
+            if any(
+                region.start_row % 128 or region.stop_row % 128
+                for region in self.regions
+            ):
+                raise ValueError(
+                    "mxfp8_gather regions must start and stop on 128-row slabs"
+                )
         extent = (
             self.physical_shape[0]
             if self.shard_axis is PhysicalShardAxis.ROWS
@@ -196,7 +239,33 @@ class MatrixLayoutSpec:
 
     @property
     def physical_rows(self) -> int:
+        """Return useful plus tail-padding rows in one EP-local bucket."""
+
         return self.physical_shape[0] * self.physical_shape[1]
+
+    @property
+    def useful_rows(self) -> int:
+        """Return the gap-free useful physical-row prefix length."""
+
+        return self.regions[-1].stop_row
+
+    @property
+    def padding_rows(self) -> int:
+        """Return trailing physical rows excluded from logical model state."""
+
+        return self.physical_rows - self.useful_rows
+
+    @property
+    def useful_row_range(self) -> tuple[int, int]:
+        """Return the global useful physical-row interval ``[0, useful)``."""
+
+        return (0, self.useful_rows)
+
+    @property
+    def padding_row_range(self) -> tuple[int, int]:
+        """Return the global tail-padding interval ``[useful, physical)``."""
+
+        return (self.useful_rows, self.physical_rows)
 
     @property
     def logical_matrix_shape(self) -> tuple[int, int]:
@@ -218,13 +287,51 @@ class MatrixLayoutSpec:
             return slabs // self.fsdp_degree, slab_rows, columns
         return slabs, slab_rows, columns // self.fsdp_degree
 
+    def local_useful_row_count(self, rank: int) -> int:
+        """Return useful physical rows owned by one FSDP rank.
+
+        Inputs
+        ------
+        rank [scalar] : Rank in ``[0, fsdp_degree)``.
+
+        Outputs
+        -------
+        return [scalar] : Useful prefix rows inside that rank's equal shard.
+        """
+
+        if not 0 <= rank < self.fsdp_degree:
+            raise IndexError(
+                f"rank must be in [0,{self.fsdp_degree}), got {rank}"
+            )
+        if self.shard_axis is PhysicalShardAxis.COLUMNS:
+            return self.useful_rows
+        rows_per_rank = self.physical_rows // self.fsdp_degree
+        start = rank * rows_per_rank
+        stop = start + rows_per_rank
+        return max(0, min(stop, self.useful_rows) - start)
+
+    def local_padding_row_count(self, rank: int) -> int:
+        """Return tail-padding rows stored by one FSDP rank.
+
+        Inputs
+        ------
+        rank [scalar] : Rank in ``[0, fsdp_degree)``.
+
+        Outputs
+        -------
+        return [scalar] : Physical rows not participating in optimizer math.
+        """
+
+        local_physical_rows = self.local_shape[0] * self.local_shape[1]
+        return local_physical_rows - self.local_useful_row_count(rank)
+
 
 @lru_cache(maxsize=256)
 def _full_row_mapping(spec: MatrixLayoutSpec) -> tuple[Tensor, Tensor]:
-    """Return cached physical-row -> logical-row metadata on CPU.
+    """Return cached useful-physical-row -> logical-row metadata on CPU.
 
     Callers treat the returned tensors as immutable.  Classification and
-    route construction therefore share one O(physical rows) mapping even for
+    route construction therefore share one O(useful rows) mapping even for
     large FSDP groups.
     """
 
@@ -282,7 +389,7 @@ def classify_matrix_ownership(spec: MatrixLayoutSpec) -> MatrixOwnership:
 
     matrix, _ = _full_row_mapping(spec)
     rows_per_rank = spec.physical_rows // spec.fsdp_degree
-    physical_owner = torch.arange(spec.physical_rows) // rows_per_rank
+    physical_owner = torch.arange(spec.useful_rows) // rows_per_rank
     minimum_owner = torch.full(
         (spec.logical_matrix_count,),
         spec.fsdp_degree,
@@ -416,6 +523,87 @@ class LocalCompleteExpertMasterRoute:
         )
 
 
+@dataclass(frozen=True)
+class AllToAllPhasePlan:
+    """One rank's exact tensor and split contract for one all-to-all phase.
+
+    Inputs
+    ------
+    input_split_sizes [world_size] : Elements sent to every destination.
+    output_split_sizes [world_size] : Elements received from every source.
+
+    Outputs
+    -------
+    self [phase] : Immutable collective sizes, including any idle-rank control.
+    """
+
+    input_split_sizes: tuple[int, ...]
+    output_split_sizes: tuple[int, ...]
+
+    def __post_init__(self) -> None:
+        if not self.input_split_sizes or not self.output_split_sizes:
+            raise ValueError("all-to-all split vectors must not be empty")
+        if len(self.input_split_sizes) != len(self.output_split_sizes):
+            raise ValueError("all-to-all input/output split counts must match")
+        if any(value < 0 for value in self.input_split_sizes):
+            raise ValueError("all-to-all input splits must be nonnegative")
+        if any(value < 0 for value in self.output_split_sizes):
+            raise ValueError("all-to-all output splits must be nonnegative")
+
+    @property
+    def input_numel(self) -> int:
+        """Return the complete local input extent for this phase."""
+
+        return sum(self.input_split_sizes)
+
+    @property
+    def output_numel(self) -> int:
+        """Return the complete local output extent for this phase."""
+
+        return sum(self.output_split_sizes)
+
+
+@dataclass(frozen=True)
+class CollectiveParticipationPlan:
+    """Static participation envelope for a fragmented expert-master route.
+
+    Inputs
+    ------
+    idle_ranks [idle_count] : Ranks with zero real input and output in both phases.
+    control_sink [scalar] : Idle rank receiving one BF16 control from every idle rank.
+    forward [phase] : Physical-to-logical all-to-all contract.
+    reverse [phase] : Logical-to-physical all-to-all contract.
+
+    Outputs
+    -------
+    self [plan] : Real splits plus the minimum controls required for participation.
+    """
+
+    idle_ranks: tuple[int, ...]
+    control_sink: int | None
+    forward: AllToAllPhasePlan
+    reverse: AllToAllPhasePlan
+
+    def __post_init__(self) -> None:
+        if tuple(sorted(set(self.idle_ranks))) != self.idle_ranks:
+            raise ValueError("idle ranks must be sorted and unique")
+        if self.idle_ranks:
+            if self.control_sink not in self.idle_ranks:
+                raise ValueError("the collective control sink must be idle")
+        elif self.control_sink is not None:
+            raise ValueError("a control sink requires at least one idle rank")
+
+    def requires_control_input(self, rank: int) -> bool:
+        """Return whether ``rank`` supplies one persistent control element."""
+
+        return rank in self.idle_ranks
+
+    def requires_control_output(self, rank: int) -> bool:
+        """Return whether ``rank`` receives all idle-rank controls."""
+
+        return self.control_sink == rank
+
+
 @dataclass
 class FragmentedExpertMasterRoute:
     """Device-local routing for matrices assembled across FSDP ranks."""
@@ -432,6 +620,7 @@ class FragmentedExpertMasterRoute:
     send_row_count: int
     owned_matrix_count: int
     prepare_schedule: ExpertMasterPrepareSchedule
+    collective_plan: CollectiveParticipationPlan
 
     @property
     def kind(self) -> MatrixOwnershipKind:
@@ -454,6 +643,20 @@ class FragmentedExpertMasterRoute:
         """Elements received forward and sent by the reverse collective."""
 
         return sum(self.output_split_sizes)
+
+    @property
+    def control_workspace_nbytes(self) -> int:
+        """Return persistent BF16 control storage owned by this rank."""
+
+        send_elements = int(
+            self.collective_plan.requires_control_input(self.device_rank)
+        )
+        receive_elements = (
+            len(self.collective_plan.idle_ranks)
+            if self.collective_plan.requires_control_output(self.device_rank)
+            else 0
+        )
+        return (send_elements + receive_elements) * _BF16_ELEMENT_SIZE
 
     @property
     def logical_numel(self) -> int:
@@ -514,6 +717,7 @@ class FragmentedExpertMasterRoute:
             send_row_count=self.send_row_count,
             owned_matrix_count=self.owned_matrix_count,
             prepare_schedule=self.prepare_schedule.to(device),
+            collective_plan=self.collective_plan,
         )
 
 
@@ -525,14 +729,30 @@ def _source_row_mapping(
     source_rank: int,
     world_size: int,
 ) -> tuple[Tensor, Tensor, Tensor]:
+    """Map one rank's useful local rows into logical matrix coordinates.
+
+    Inputs
+    ------
+    spec [layout] : Immutable useful-plus-padding physical layout.
+    source_rank [scalar] : Rank whose local physical prefix is described.
+    world_size [scalar] : Runtime FSDP degree, validated by the caller.
+
+    Outputs
+    -------
+    physical_local [useful_local_rows] : Row offsets in local padded storage.
+    matrix [useful_local_rows] : Global logical matrix index per useful row.
+    logical_row [useful_local_rows] : Row index within each logical matrix.
+    """
+
     matrix, logical_row = _full_row_mapping(spec)
     if spec.shard_axis is PhysicalShardAxis.ROWS:
         rows_per_rank = spec.physical_rows // world_size
         start = source_rank * rows_per_rank
-        stop = start + rows_per_rank
-        physical_local = torch.arange(rows_per_rank, dtype=torch.int64)
+        stop = min(start + rows_per_rank, spec.useful_rows)
+        useful_local_rows = max(0, stop - start)
+        physical_local = torch.arange(useful_local_rows, dtype=torch.int64)
         return physical_local, matrix[start:stop], logical_row[start:stop]
-    physical_local = torch.arange(spec.physical_rows, dtype=torch.int64)
+    physical_local = torch.arange(spec.useful_rows, dtype=torch.int64)
     return physical_local, matrix, logical_row
 
 
@@ -551,6 +771,147 @@ def _validate_route_request(
         )
     if not 0 <= device_rank < world_size:
         raise ValueError("device_rank is outside the FSDP group")
+
+
+def _owned_logical_matrix_count(
+    total_matrices: int,
+    rank: int,
+    world_size: int,
+) -> int:
+    """Return the modulo-assigned logical matrix count for one rank.
+
+    Inputs
+    ------
+    total_matrices [scalar] : Logical matrices across the complete layer batch.
+    rank [scalar] : Destination rank inside the FSDP group.
+    world_size [scalar] : FSDP collective size.
+
+    Outputs
+    -------
+    return [scalar] : Number of matrix IDs congruent to ``rank`` modulo world size.
+    """
+
+    return max(0, (total_matrices + world_size - 1 - rank) // world_size)
+
+
+def _augment_collective_phase(
+    real_input_splits: tuple[int, ...],
+    real_output_splits: tuple[int, ...],
+    *,
+    device_rank: int,
+    idle_ranks: tuple[int, ...],
+    control_sink: int | None,
+) -> AllToAllPhasePlan:
+    """Add one control only on ranks with no real collective tensor.
+
+    Inputs
+    ------
+    real_input_splits [world_size] : Useful elements sent by this rank.
+    real_output_splits [world_size] : Useful elements received by this rank.
+    device_rank [scalar] : Rank whose local phase is being compiled.
+    idle_ranks [idle_count] : Ranks with zero real input and output.
+    control_sink [scalar] : Idle destination for every control element.
+
+    Outputs
+    -------
+    return [phase] : Pairwise-compatible real splits plus idle controls.
+    """
+
+    input_splits = list(real_input_splits)
+    output_splits = list(real_output_splits)
+    if control_sink is not None:
+        if device_rank in idle_ranks:
+            input_splits[control_sink] += 1
+        if device_rank == control_sink:
+            for source_rank in idle_ranks:
+                output_splits[source_rank] += 1
+    return AllToAllPhasePlan(
+        input_split_sizes=tuple(input_splits),
+        output_split_sizes=tuple(output_splits),
+    )
+
+
+def _compile_collective_participation_plan(
+    spec: MatrixLayoutSpec,
+    layer_count: int,
+    device_rank: int,
+    world_size: int,
+    *,
+    forward_input_splits: tuple[int, ...],
+    forward_output_splits: tuple[int, ...],
+) -> CollectiveParticipationPlan:
+    """Compile the minimum participation envelope for both all-to-alls.
+
+    Inputs
+    ------
+    spec [layout] : Useful physical rows and logical matrix shape.
+    layer_count [scalar] : Layers sharing one collective route.
+    device_rank [scalar] : Rank whose split vectors are returned.
+    world_size [scalar] : FSDP group size.
+    forward_input_splits [world_size] : Real physical-to-logical sends.
+    forward_output_splits [world_size] : Real physical-to-logical receives.
+
+    Outputs
+    -------
+    return [plan] : Forward/reverse splits with controls only for fully idle ranks.
+    """
+
+    local_columns = (
+        spec.logical_matrix_shape[1]
+        if spec.shard_axis is PhysicalShardAxis.ROWS
+        else spec.logical_matrix_shape[1] // world_size
+    )
+    logical_rows, logical_columns = spec.logical_matrix_shape
+    total_matrices = layer_count * spec.logical_matrix_count
+    idle_ranks: list[int] = []
+    for rank in range(world_size):
+        source_numel = (
+            layer_count
+            * spec.local_useful_row_count(rank)
+            * local_columns
+        )
+        destination_numel = (
+            _owned_logical_matrix_count(total_matrices, rank, world_size)
+            * logical_rows
+            * logical_columns
+        )
+        if source_numel == 0 and destination_numel == 0:
+            idle_ranks.append(rank)
+
+    idle_ranks_tuple = tuple(idle_ranks)
+    control_sink = idle_ranks_tuple[-1] if idle_ranks_tuple else None
+    if sum(forward_input_splits) != (
+        layer_count
+        * spec.local_useful_row_count(device_rank)
+        * local_columns
+    ):
+        raise RuntimeError("forward input splits do not cover local useful rows")
+    expected_output = (
+        _owned_logical_matrix_count(total_matrices, device_rank, world_size)
+        * logical_rows
+        * logical_columns
+    )
+    if sum(forward_output_splits) != expected_output:
+        raise RuntimeError("forward output splits do not cover owned matrices")
+
+    return CollectiveParticipationPlan(
+        idle_ranks=idle_ranks_tuple,
+        control_sink=control_sink,
+        forward=_augment_collective_phase(
+            forward_input_splits,
+            forward_output_splits,
+            device_rank=device_rank,
+            idle_ranks=idle_ranks_tuple,
+            control_sink=control_sink,
+        ),
+        reverse=_augment_collective_phase(
+            forward_output_splits,
+            forward_input_splits,
+            device_rank=device_rank,
+            idle_ranks=idle_ranks_tuple,
+            control_sink=control_sink,
+        ),
+    )
 
 
 @lru_cache(maxsize=256)
@@ -694,7 +1055,11 @@ def build_fragmented_expert_master_route(
         output_splits.append(target.numel() * local_columns)
 
     total_matrices = layer_count * matrix_count
-    owned_matrix_count = (total_matrices + world_size - 1 - device_rank) // world_size
+    owned_matrix_count = _owned_logical_matrix_count(
+        total_matrices,
+        device_rank,
+        world_size,
+    )
     source_rows_by_layer_tuple = tuple(source_rows_by_layer)
     send_rows_by_layer_tuple = tuple(send_rows_by_layer)
     prepare_schedule = compile_expert_master_prepare_schedule(
@@ -718,6 +1083,14 @@ def build_fragmented_expert_master_route(
         send_row_count=layer_count * local_row_count,
         owned_matrix_count=owned_matrix_count,
         prepare_schedule=prepare_schedule,
+        collective_plan=_compile_collective_participation_plan(
+            spec,
+            layer_count,
+            device_rank,
+            world_size,
+            forward_input_splits=input_split_sizes,
+            forward_output_splits=tuple(output_splits),
+        ),
     )
     if route.receive_numel != route.logical_numel:
         raise RuntimeError(
@@ -768,6 +1141,112 @@ def get_expert_master_route(
         device_rank,
         world_size,
     ).to(torch.device(device))
+
+
+class ExpertMasterCollectiveBinding:
+    """Persistent tiny tensors used only by fully idle collective ranks.
+
+    Inputs
+    ------
+    route [fragmented route] : Static idle-rank participation contract.
+    device [scalar] : CUDA device used by the route's process group.
+
+    Outputs
+    -------
+    self [binding] : Reusable control input/output storage for both A2A phases.
+    """
+
+    control_send: Tensor | None
+    control_receive: Tensor | None
+
+    def __init__(
+        self,
+        route: FragmentedExpertMasterRoute,
+        device: torch.device | str,
+    ) -> None:
+        binding_device = torch.device(device)
+        plan = route.collective_plan
+        self.control_send = (
+            torch.zeros((1,), dtype=torch.bfloat16, device=binding_device)
+            if plan.requires_control_input(route.device_rank)
+            else None
+        )
+        self.control_receive = (
+            torch.empty(
+                (len(plan.idle_ranks),),
+                dtype=torch.bfloat16,
+                device=binding_device,
+            )
+            if plan.requires_control_output(route.device_rank)
+            else None
+        )
+
+    def bind(
+        self,
+        route: FragmentedExpertMasterRoute,
+        phase: AllToAllPhasePlan,
+        real_input: Tensor,
+        real_output: Tensor,
+    ) -> tuple[Tensor, Tensor]:
+        """Select real or persistent control tensors for one A2A launch.
+
+        Inputs
+        ------
+        route [fragmented route] : Route that owns ``phase``.
+        phase [phase] : Forward or reverse augmented split contract.
+        real_input [real input elements] : Useful optimizer payload, possibly empty.
+        real_output [real output elements] : Useful receive storage, possibly empty.
+
+        Outputs
+        -------
+        return [input,output] : Tensors whose extents exactly match ``phase``.
+        """
+
+        if phase not in (
+            route.collective_plan.forward,
+            route.collective_plan.reverse,
+        ):
+            raise ValueError("collective phase does not belong to the route")
+        for name, tensor in (("input", real_input), ("output", real_output)):
+            if tensor.dtype is not torch.bfloat16:
+                raise TypeError(f"collective {name} must be bfloat16")
+            if not tensor.is_contiguous():
+                raise ValueError(f"collective {name} must be contiguous")
+        if real_input.device != real_output.device:
+            raise ValueError("collective input and output must share a device")
+
+        plan = route.collective_plan
+        if plan.requires_control_input(route.device_rank):
+            if real_input.numel():
+                raise RuntimeError("an idle rank unexpectedly has real A2A input")
+            if self.control_send is None:
+                raise RuntimeError("idle rank has no persistent control input")
+            if self.control_send.device != real_input.device:
+                raise ValueError("control input and real workspace devices differ")
+            collective_input = self.control_send
+        else:
+            collective_input = real_input
+
+        if plan.requires_control_output(route.device_rank):
+            if real_output.numel():
+                raise RuntimeError("the idle control sink has real A2A output")
+            if self.control_receive is None:
+                raise RuntimeError("control sink has no persistent receive storage")
+            if self.control_receive.device != real_output.device:
+                raise ValueError("control output and real workspace devices differ")
+            collective_output = self.control_receive
+        else:
+            collective_output = real_output
+
+        if collective_input.numel() != phase.input_numel:
+            raise RuntimeError(
+                "collective input extent does not match its augmented splits"
+            )
+        if collective_output.numel() != phase.output_numel:
+            raise RuntimeError(
+                "collective output extent does not match its augmented splits"
+            )
+        return collective_input, collective_output
 
 
 def _ep_local_bucket_view(tensor: Tensor, spec: MatrixLayoutSpec) -> Tensor:
@@ -838,7 +1317,14 @@ def _workspace_view(
 
 
 def _require_distinct_storage(first: Tensor, second: Tensor, *, names: str) -> None:
-    if first.untyped_storage().data_ptr() == second.untyped_storage().data_ptr():
+    # Empty tensors own no addressable element. CUDA reports their data pointer
+    # as zero, which is not evidence that two zero-length logical regions alias.
+    if (
+        first.numel()
+        and second.numel()
+        and first.untyped_storage().data_ptr()
+        == second.untyped_storage().data_ptr()
+    ):
         raise ValueError(f"{names} must use distinct storage")
 
 
@@ -856,9 +1342,12 @@ def _launch_expert_master_prepare_layers(
 
     Inputs
     ------
-    gradients [layer_count, local_rows, local_columns] : BF16 physical gradients.
-    momentums [layer_count, local_rows, local_columns] : Mutable BF16 momentum.
-    output [destination_rows, local_columns] : Shared BF16 logical/send workspace.
+    gradients [layer_count, physical_shape] : BF16 physical gradients whose
+        schedule-selected prefix excludes tail padding.
+    momentums [layer_count, physical_shape] : Mutable BF16 momentum with the
+        same useful prefix and untouched padding suffix.
+    output [destination_rows, local_columns] : Compact BF16 logical/send
+        workspace containing no padding.
     momentum [scalar] : CPU scalar tensor containing the Muon coefficient.
     nesterov [scalar] : Compile-time selection of Nesterov update production.
     schedule [schedule] : Device-ready affine work tiles for every layer.
@@ -866,7 +1355,8 @@ def _launch_expert_master_prepare_layers(
 
     Outputs
     -------
-    momentums [layer_count, local_rows, local_columns] : Updated in place.
+    momentums [layer_count, physical_shape] : Useful prefixes updated in place;
+        tail padding remains untouched.
     output [destination_rows, local_columns] : Receives BF16 U in route order.
     return [destination_rows, local_columns] : The same ``output`` tensor.
     """
@@ -899,7 +1389,28 @@ def prepare_expert_master_local(
     binding: ExpertMasterPrepareBinding,
     config: ExpertMasterPrepareConfig = DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
 ) -> Tensor:
-    """Form compact logical matrices without an optimizer collective."""
+    """Form compact logical matrices without an optimizer collective.
+
+    Inputs
+    ------
+    gradients [layer_count, local_physical_shape] : BF16 physical gradients;
+        each tensor may retain a singleton EP axis and tail padding.
+    momentums [layer_count, local_physical_shape] : Mutable BF16 momentum states
+        matching ``gradients``.
+    momentum [scalar] : CPU scalar tensor containing the Muon coefficient.
+    nesterov [scalar] : Compile-time Nesterov arithmetic selection.
+    route [local-complete route] : Useful-prefix schedule and logical ownership.
+    out [>= route.logical_numel] : Persistent BF16 logical workspace.
+    binding [binding] : Persistent gradient/momentum pointer-table owner.
+    config [config] : Prepare compile and launch policy.
+
+    Outputs
+    -------
+    momentums [layer_count, local_physical_shape] : Useful prefixes updated in
+        place; tail padding remains untouched.
+    return [owned_matrix_count, logical_rows, logical_columns] : Compact BF16
+        Newton--Schulz input containing no physical padding.
+    """
 
     if len(gradients) != route.layer_count or len(momentums) != route.layer_count:
         raise ValueError("gradient/momentum count does not match the route")
@@ -949,8 +1460,10 @@ def apply_expert_master_update(
 
     Inputs
     ------
-    parameters [layer_count, local_shape] : Mutable physical BF16 masters.
-    route_update [sum(local_numel)] : BF16 update in affine destination order.
+    parameters [layer_count, local_physical_shape] : Mutable physical BF16
+        masters; each tensor may retain a singleton EP axis and tail padding.
+    route_update [useful_route_elements] : Compact BF16 update in the route's
+        affine destination order; it contains no physical padding elements.
     base_lr [scalar] : CPU scalar tensor with the unadjusted learning rate.
     adjusted_lr [scalar] : CPU scalar tensor with the Muon learning rate.
     weight_decay [scalar] : CPU scalar tensor with decoupled weight decay.
@@ -961,7 +1474,8 @@ def apply_expert_master_update(
 
     Outputs
     -------
-    parameters [layer_count, local_shape] : Updated in place.
+    parameters [layer_count, local_physical_shape] : Useful prefixes updated in
+        place; tail padding remains untouched.
     return [None] : No physical update temporary is produced.
     """
 
@@ -996,6 +1510,29 @@ def prepare_expert_master_send(
     binding: ExpertMasterPrepareBinding,
     config: ExpertMasterPrepareConfig = DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
 ) -> Tensor:
+    """Produce the compact physical-to-logical all-to-all payload.
+
+    Inputs
+    ------
+    gradients [layer_count, local_physical_shape] : BF16 physical gradients;
+        each tensor may retain a singleton EP axis and tail padding.
+    momentums [layer_count, local_physical_shape] : Mutable BF16 momentum states
+        matching ``gradients``.
+    momentum [scalar] : CPU scalar tensor containing the Muon coefficient.
+    nesterov [scalar] : Compile-time Nesterov arithmetic selection.
+    route [fragmented route] : Useful-prefix source and send-order schedule.
+    out [>= route.send_numel] : Persistent BF16 forward-send workspace.
+    binding [binding] : Persistent gradient/momentum pointer-table owner.
+    config [config] : Prepare compile and launch policy.
+
+    Outputs
+    -------
+    momentums [layer_count, local_physical_shape] : Useful prefixes updated in
+        place; tail padding remains untouched.
+    return [route.send_row_count, route.local_columns] : Compact BF16 payload
+        ordered for the forward all-to-all and containing no padding rows.
+    """
+
     if len(gradients) != route.layer_count or len(momentums) != route.layer_count:
         raise ValueError("gradient/momentum count does not match the route")
     gradients = [_ep_local_bucket_view(value, route.spec) for value in gradients]
@@ -1163,6 +1700,9 @@ def pack_expert_master_reverse(
 
 __all__ = [
     "EXPERT_MASTER_COMPILE_ABI",
+    "AllToAllPhasePlan",
+    "CollectiveParticipationPlan",
+    "ExpertMasterCollectiveBinding",
     "ExpertMasterRoute",
     "FragmentedExpertMasterRoute",
     "LocalCompleteExpertMasterRoute",

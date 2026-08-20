@@ -469,7 +469,9 @@ def test_k8_persistent_grid_and_partial_cta_tails_execute_once() -> None:
             dim=1,
         ).to(device)
         schedule = ExpertMasterPrepareSchedule(
+            local_row_count=tile_count * 32,
             local_columns=8,
+            destination_row_count=tile_count * 32,
             atom_rows=32,
             vector_elements=8,
             vectors_per_work_tile=config.vectors_per_work_tile,
@@ -596,7 +598,9 @@ def test_k11_optional_destination_offset_above_signed_int32() -> None:
         [momentum],
         output,
         ExpertMasterPrepareSchedule(
+            local_row_count=32,
             local_columns=8,
+            destination_row_count=output.numel() // 8,
             atom_rows=32,
             vector_elements=8,
             vectors_per_work_tile=(

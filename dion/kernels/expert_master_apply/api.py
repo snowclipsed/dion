@@ -166,8 +166,11 @@ def launch_expert_master_apply(
 
     Inputs
     ------
-    parameters [layer_count, local_elements] : Mutable physical BF16 masters.
-    route_update [sum(local_elements)] : Contiguous route-order BF16 update.
+    parameters [layer_count, ..., local_columns] : Contiguous mutable physical
+        BF16 masters. Only the first ``schedule.local_row_count`` flattened rows
+        are useful; any complete-row suffix is padding and is not written.
+    route_update [schedule.destination_row_count, local_columns] : Exact compact
+        route-order BF16 update containing no physical padding rows.
     schedule [schedule] : Device-ready flattened affine route queue.
     base_lr [scalar] : Unadjusted optimizer learning rate.
     adjusted_lr [scalar] : Logical-shape-adjusted Muon learning rate.
@@ -178,7 +181,8 @@ def launch_expert_master_apply(
 
     Outputs
     -------
-    parameters [layer_count, local_elements] : Updated in place.
+    parameters [layer_count, ..., local_columns] : Useful prefixes updated in
+        place; physical padding suffixes remain untouched.
     return [binding] : Binding used by the asynchronous launch.
     """
 
@@ -198,7 +202,9 @@ def launch_expert_master_apply(
     if device.type != "cuda":
         raise ValueError("parameter must be a CUDA tensor")
     expected_shape = parameters[0].shape
-    expected_elements = 0
+    useful_elements_per_layer = (
+        schedule.local_row_count * schedule.local_columns
+    )
     parameter_storages: set[int] = set()
     for layer, parameter in enumerate(parameters):
         _validate_bf16_flat_tensor(
@@ -209,13 +215,26 @@ def launch_expert_master_apply(
         )
         if parameter.shape != expected_shape:
             raise ValueError("all parameter shapes must match")
+        if not parameter.ndim or parameter.shape[-1] != schedule.local_columns:
+            raise ValueError(
+                "parameter trailing dimension must match schedule columns: "
+                f"{tuple(parameter.shape)} vs {schedule.local_columns}"
+            )
         if parameter.numel() % config.vector_elements:
             raise ValueError("parameters must contain complete 128-bit packets")
+        if parameter.numel() < useful_elements_per_layer:
+            raise ValueError(
+                "parameter storage is smaller than the scheduled useful prefix: "
+                f"{parameter.numel()} < {useful_elements_per_layer}"
+            )
+        if parameter.numel() % schedule.local_columns:
+            raise ValueError(
+                "parameter storage must contain complete physical rows"
+            )
         storage = parameter.untyped_storage().data_ptr()
         if storage in parameter_storages:
             raise ValueError("physical parameter tensors must not alias")
         parameter_storages.add(storage)
-        expected_elements += parameter.numel()
 
     _validate_bf16_flat_tensor(
         route_update,
@@ -223,10 +242,14 @@ def launch_expert_master_apply(
         device=device,
         alignment_bytes=config.update_alignment_bytes,
     )
-    if route_update.numel() != expected_elements:
+    expected_update_elements = (
+        schedule.destination_row_count * schedule.local_columns
+    )
+    if route_update.numel() != expected_update_elements:
         raise ValueError(
-            "route update must contain exactly one value per local parameter "
-            f"element, got {route_update.numel()} and {expected_elements}"
+            "route update must contain exactly one value per scheduled useful "
+            "element, got "
+            f"{route_update.numel()} and {expected_update_elements}"
         )
     if route_update.untyped_storage().data_ptr() in parameter_storages:
         raise ValueError("route update must not alias physical parameters")
@@ -243,13 +266,16 @@ def launch_expert_master_apply(
         )
     if not work_tiles.is_contiguous():
         raise ValueError("work_tiles must be contiguous")
-    if schedule.work_tile_count == 0:
-        raise ValueError("expert-master affine schedule must not be empty")
-
     if binding is None:
         binding = ExpertMasterApplyBinding(schedule.layer_count, device)
     elif binding.layer_count != schedule.layer_count or binding.device != device:
         raise ValueError("pointer binding does not match the route")
+    if schedule.work_tile_count == 0:
+        if schedule.local_row_count or schedule.destination_row_count:
+            raise ValueError(
+                "only a zero-row expert-master route may have no work tiles"
+            )
+        return binding
     parameter_pointers = binding.bind(parameters)
 
     compiled = get_compiled_expert_master_apply(

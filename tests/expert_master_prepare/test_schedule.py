@@ -223,6 +223,27 @@ def test_s12_multilayer_queue_is_flat_complete_and_layer_ordered() -> None:
     )
 
 
+def test_s13_zero_useful_rows_compile_to_an_explicit_empty_schedule() -> None:
+    from dion.kernels.expert_master_prepare.compile import (
+        DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
+    )
+
+    empty = torch.empty((0,), dtype=torch.int64)
+    schedule = compile_expert_master_prepare_schedule(
+        source_rows_by_layer=(empty, empty),
+        destination_rows_by_layer=(empty, empty),
+        local_row_count=0,
+        local_columns=4096,
+        destination_row_count=0,
+        config=DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
+    )
+
+    assert schedule.local_row_count == 0
+    assert schedule.destination_row_count == 0
+    assert schedule.work_tiles.shape == (0, 7)
+    assert schedule.work_tile_counts == (0, 0)
+
+
 def _compile_invalid(
     *,
     source: torch.Tensor | None,

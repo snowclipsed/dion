@@ -15,13 +15,13 @@ from dion import (
 )
 from dion.matrix_layout import (
     EXPERT_MASTER_COMPILE_ABI,
+    ExpertMasterCollectiveBinding,
     FragmentedExpertMasterRoute,
     LocalCompleteExpertMasterRoute,
     MatrixOwnershipKind,
     allocate_expert_master_workspaces,
     allocate_local_expert_master_workspace,
-    apply_expert_master_local,
-    apply_expert_master_reverse,
+    apply_expert_master_update,
     build_expert_master_route,
     build_fragmented_expert_master_route,
     classify_matrix_ownership,
@@ -30,7 +30,11 @@ from dion.matrix_layout import (
     prepare_expert_master_send,
     unpack_expert_master_receive,
 )
-from dion.muon import _expert_master_prewarm_inputs
+from dion.muon import (
+    _all_to_all_single_with_route_participation,
+    _expert_master_prewarm_inputs,
+)
+from dion.kernels.expert_master_apply import ExpertMasterApplyBinding
 from dion.kernels.expert_master_prepare import ExpertMasterPrepareBinding
 
 
@@ -128,6 +132,37 @@ def _fragmented_shared_row_spec(world_size: int = 4) -> MatrixLayoutSpec:
                 128,
             ),
         ),
+    )
+
+
+def _padded_mixed_spec(world_size: int = 4) -> MatrixLayoutSpec:
+    """Return three useful mixed-layout slabs followed by tail padding."""
+
+    return MatrixLayoutSpec(
+        physical_shape=(world_size, 128, 128),
+        shard_axis=PhysicalShardAxis.ROWS,
+        fsdp_degree=world_size,
+        fsdp_mesh_dim_name="fsdp",
+        parameter_shard_dimension=1,
+        regions=(
+            MatrixRegionSpec(
+                MatrixRegionKind.W13_BLOCK32,
+                0,
+                256,
+                2,
+                128,
+                128,
+            ),
+            MatrixRegionSpec(
+                MatrixRegionKind.ROW_MAJOR,
+                256,
+                128,
+                1,
+                128,
+                128,
+            ),
+        ),
+        gather_mode="mxfp8_gather",
     )
 
 
@@ -247,7 +282,7 @@ def _simulate_round_trip(
     ]
 
     for rank, route in enumerate(routes):
-        apply_expert_master_reverse(
+        apply_expert_master_update(
             parameters[rank],
             reverse_received[rank],
             torch.tensor(1.0),
@@ -255,6 +290,7 @@ def _simulate_round_trip(
             torch.tensor(0.0),
             False,
             route,
+            binding=ExpertMasterApplyBinding(layer_count, device),
         )
         for parameter, gradient, momentum in zip(
             parameters[rank],
@@ -352,7 +388,7 @@ def test_local_complete_route_matches_w13_logical_order_and_round_trips() -> Non
                 atol=0,
             )
 
-        apply_expert_master_local(
+        apply_expert_master_update(
             parameters,
             logical,
             torch.tensor(1.0),
@@ -360,6 +396,7 @@ def test_local_complete_route_matches_w13_logical_order_and_round_trips() -> Non
             torch.tensor(0.0),
             False,
             route,
+            binding=ExpertMasterApplyBinding(layer_count, device),
         )
         for parameter, gradient, momentum in zip(
             parameters,
@@ -416,6 +453,12 @@ def test_layout_rejects_an_old_compiler_abi() -> None:
         )
 
 
+# TODO: Retire this historical cross-process AOT test and its worker after
+# downstream references to the old test name are removed. Current process-local
+# CuTeDSL prewarm/reuse coverage lives in ``expert_master_compile_cache``.
+@pytest.mark.skip(
+    reason="stale: expert-master prewarm no longer uses the AOTAutograd cache"
+)
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA is required")
 def test_multi_layer_prewarm_is_correct_with_cold_and_warm_aot_cache(
     tmp_path: Path,
@@ -539,3 +582,324 @@ def test_spec_rejects_a_parameter_shard_dimension_that_disagrees_with_layout() -
                 ),
             ),
         )
+
+
+def test_mxfp8_layout_exposes_tail_padding_without_logical_rows() -> None:
+    spec = MatrixLayoutSpec(
+        physical_shape=(4, 128, 128),
+        shard_axis=PhysicalShardAxis.ROWS,
+        fsdp_degree=4,
+        fsdp_mesh_dim_name="fsdp",
+        parameter_shard_dimension=1,
+        regions=(
+            MatrixRegionSpec(
+                MatrixRegionKind.ROW_MAJOR,
+                0,
+                384,
+                3,
+                128,
+                128,
+            ),
+        ),
+        gather_mode="mxfp8_gather",
+    )
+
+    assert spec.useful_row_range == (0, 384)
+    assert spec.padding_row_range == (384, 512)
+    assert tuple(spec.local_useful_row_count(rank) for rank in range(4)) == (
+        128,
+        128,
+        128,
+        0,
+    )
+    assert tuple(spec.local_padding_row_count(rank) for rank in range(4)) == (
+        0,
+        0,
+        0,
+        128,
+    )
+
+
+def test_bf16_layout_rejects_physical_tail_padding() -> None:
+    with pytest.raises(ValueError, match="must not contain padding"):
+        MatrixLayoutSpec(
+            physical_shape=(2, 128, 128),
+            shard_axis=PhysicalShardAxis.ROWS,
+            fsdp_degree=2,
+            fsdp_mesh_dim_name="fsdp",
+            parameter_shard_dimension=1,
+            regions=(
+                MatrixRegionSpec(
+                    MatrixRegionKind.ROW_MAJOR,
+                    0,
+                    128,
+                    1,
+                    128,
+                    128,
+                ),
+            ),
+        )
+
+
+def test_mxfp8_layout_rejects_column_sharding() -> None:
+    with pytest.raises(ValueError, match="must shard slabs"):
+        MatrixLayoutSpec(
+            physical_shape=(1, 128, 128),
+            shard_axis=PhysicalShardAxis.COLUMNS,
+            fsdp_degree=2,
+            fsdp_mesh_dim_name="fsdp",
+            parameter_shard_dimension=3,
+            regions=(
+                MatrixRegionSpec(
+                    MatrixRegionKind.ROW_MAJOR,
+                    0,
+                    128,
+                    1,
+                    128,
+                    128,
+                ),
+            ),
+            gather_mode="mxfp8_gather",
+        )
+
+
+def test_mxfp8_layout_rejects_width_without_complete_scale_atoms() -> None:
+    with pytest.raises(ValueError, match="complete 128-column scale atoms"):
+        MatrixLayoutSpec(
+            physical_shape=(1, 128, 160),
+            shard_axis=PhysicalShardAxis.ROWS,
+            fsdp_degree=1,
+            fsdp_mesh_dim_name="fsdp",
+            parameter_shard_dimension=1,
+            regions=(
+                MatrixRegionSpec(
+                    MatrixRegionKind.ROW_MAJOR,
+                    0,
+                    128,
+                    1,
+                    128,
+                    160,
+                ),
+            ),
+            gather_mode="mxfp8_gather",
+        )
+
+
+def test_mxfp8_layout_rejects_partial_region_slab() -> None:
+    with pytest.raises(ValueError, match="start and stop on 128-row slabs"):
+        MatrixLayoutSpec(
+            physical_shape=(2, 128, 128),
+            shard_axis=PhysicalShardAxis.ROWS,
+            fsdp_degree=2,
+            fsdp_mesh_dim_name="fsdp",
+            parameter_shard_dimension=1,
+            regions=(
+                MatrixRegionSpec(
+                    MatrixRegionKind.ROW_MAJOR,
+                    0,
+                    96,
+                    1,
+                    96,
+                    128,
+                ),
+            ),
+            gather_mode="mxfp8_gather",
+        )
+
+
+def _assert_collective_phases_are_pairwise_compatible(
+    routes: list[FragmentedExpertMasterRoute],
+) -> None:
+    """Prove every source input split equals its destination output split."""
+
+    for phase_name in ("forward", "reverse"):
+        phases = [
+            getattr(route.collective_plan, phase_name)
+            for route in routes
+        ]
+        for source in range(len(routes)):
+            for destination in range(len(routes)):
+                assert (
+                    phases[source].input_split_sizes[destination]
+                    == phases[destination].output_split_sizes[source]
+                )
+
+
+def test_idle_participation_adds_one_control_only_to_the_idle_rank() -> None:
+    spec = _padded_mixed_spec(world_size=4)
+    routes = [
+        build_fragmented_expert_master_route(spec, 1, rank, 4)
+        for rank in range(4)
+    ]
+
+    _assert_collective_phases_are_pairwise_compatible(routes)
+    for rank, route in enumerate(routes):
+        plan = route.collective_plan
+        assert plan.idle_ranks == (3,)
+        assert plan.control_sink == 3
+        if rank < 3:
+            assert plan.forward.input_split_sizes == route.input_split_sizes
+            assert plan.forward.output_split_sizes == route.output_split_sizes
+            assert plan.reverse.input_split_sizes == route.output_split_sizes
+            assert plan.reverse.output_split_sizes == route.input_split_sizes
+            assert route.control_workspace_nbytes == 0
+        else:
+            assert plan.forward.input_split_sizes == (0, 0, 0, 1)
+            assert plan.forward.output_split_sizes == (0, 0, 0, 1)
+            assert plan.reverse.input_split_sizes == (0, 0, 0, 1)
+            assert plan.reverse.output_split_sizes == (0, 0, 0, 1)
+            assert route.control_workspace_nbytes == 2 * torch.bfloat16.itemsize
+
+
+def test_padding_only_source_with_logical_work_needs_no_control() -> None:
+    spec = _padded_mixed_spec(world_size=4)
+    routes = [
+        build_fragmented_expert_master_route(spec, 2, rank, 4)
+        for rank in range(4)
+    ]
+
+    _assert_collective_phases_are_pairwise_compatible(routes)
+    assert routes[3].send_numel == 0
+    assert routes[3].receive_numel > 0
+    for route in routes:
+        plan = route.collective_plan
+        assert plan.idle_ranks == ()
+        assert plan.control_sink is None
+        assert plan.forward.input_split_sizes == route.input_split_sizes
+        assert plan.forward.output_split_sizes == route.output_split_sizes
+        assert plan.reverse.input_split_sizes == route.output_split_sizes
+        assert plan.reverse.output_split_sizes == route.input_split_sizes
+        assert route.control_workspace_nbytes == 0
+
+
+def test_multiple_idle_ranks_send_only_to_one_idle_control_sink() -> None:
+    spec = _padded_mixed_spec(world_size=8)
+    routes = [
+        build_fragmented_expert_master_route(spec, 1, rank, 8)
+        for rank in range(8)
+    ]
+
+    _assert_collective_phases_are_pairwise_compatible(routes)
+    expected_idle = (3, 4, 5, 6, 7)
+    for rank, route in enumerate(routes):
+        plan = route.collective_plan
+        assert plan.idle_ranks == expected_idle
+        assert plan.control_sink == 7
+        if rank < 3:
+            assert plan.forward.input_numel == route.send_numel
+            assert plan.forward.output_numel == route.receive_numel
+        else:
+            assert plan.forward.input_numel == 1
+            assert plan.reverse.input_numel == 1
+            assert plan.forward.input_split_sizes[7] == 1
+            assert plan.reverse.input_split_sizes[7] == 1
+        if rank == 7:
+            assert plan.forward.output_numel == len(expected_idle)
+            assert plan.reverse.output_numel == len(expected_idle)
+        elif rank >= 3:
+            assert plan.forward.output_numel == 0
+            assert plan.reverse.output_numel == 0
+
+
+def test_collective_binding_reuses_controls_without_repacking_real_data() -> None:
+    spec = _padded_mixed_spec(world_size=8)
+    active_route = build_fragmented_expert_master_route(spec, 1, 0, 8)
+    active_binding = ExpertMasterCollectiveBinding(active_route, "cpu")
+    active_input = torch.empty(active_route.send_numel, dtype=torch.bfloat16)
+    active_output = torch.empty(active_route.receive_numel, dtype=torch.bfloat16)
+    selected_input, selected_output = active_binding.bind(
+        active_route,
+        active_route.collective_plan.forward,
+        active_input,
+        active_output,
+    )
+    assert selected_input is active_input
+    assert selected_output is active_output
+    assert active_binding.control_send is None
+    assert active_binding.control_receive is None
+
+    sink_route = build_fragmented_expert_master_route(spec, 1, 7, 8)
+    sink_binding = ExpertMasterCollectiveBinding(sink_route, "cpu")
+    empty_input = torch.empty(0, dtype=torch.bfloat16)
+    empty_output = torch.empty(0, dtype=torch.bfloat16)
+    first_input, first_output = sink_binding.bind(
+        sink_route,
+        sink_route.collective_plan.forward,
+        empty_input,
+        empty_output,
+    )
+    second_input, second_output = sink_binding.bind(
+        sink_route,
+        sink_route.collective_plan.reverse,
+        empty_input,
+        empty_output,
+    )
+    assert first_input is second_input is sink_binding.control_send
+    assert first_output is second_output is sink_binding.control_receive
+    assert first_input.shape == (1,)
+    assert first_output.shape == (5,)
+    assert torch.count_nonzero(first_input) == 0
+
+
+def test_idle_collective_launch_uses_persistent_controls_directly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spec = _padded_mixed_spec(world_size=4)
+    route = build_fragmented_expert_master_route(spec, 1, 3, 4)
+    binding = ExpertMasterCollectiveBinding(route, "cpu")
+    real_input = torch.empty(0, dtype=torch.bfloat16)
+    real_output = torch.empty(0, dtype=torch.bfloat16)
+    observed: dict[str, object] = {}
+
+    class _Work:
+        waited = False
+
+        def wait(self) -> None:
+            self.waited = True
+
+    work = _Work()
+
+    def _fake_all_to_all_single(
+        output: torch.Tensor,
+        input: torch.Tensor,
+        *,
+        output_split_sizes: list[int],
+        input_split_sizes: list[int],
+        group: object,
+        async_op: bool,
+    ) -> _Work:
+        observed.update(
+            output=output,
+            input=input,
+            output_split_sizes=output_split_sizes,
+            input_split_sizes=input_split_sizes,
+            group=group,
+            async_op=async_op,
+        )
+        return work
+
+    monkeypatch.setattr(
+        torch.distributed,
+        "all_to_all_single",
+        _fake_all_to_all_single,
+    )
+    process_group = object()
+    operation = _all_to_all_single_with_route_participation(
+        real_output,
+        real_input,
+        route=route,
+        phase=route.collective_plan.forward,
+        binding=binding,
+        process_group=process_group,  # type: ignore[arg-type]
+    )
+
+    assert next(operation) is None
+    with pytest.raises(StopIteration):
+        next(operation)
+    assert observed["input"] is binding.control_send
+    assert observed["output"] is binding.control_receive
+    assert observed["input_split_sizes"] == [0, 0, 0, 1]
+    assert observed["output_split_sizes"] == [0, 0, 0, 1]
+    assert observed["group"] is process_group
+    assert observed["async_op"] is True
+    assert work.waited

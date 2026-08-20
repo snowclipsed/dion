@@ -7,15 +7,18 @@ from dataclasses import replace
 import pytest
 import torch
 
+import dion.kernels.expert_master_prepare.api as prepare_api
 from dion.kernels.expert_master_prepare.api import (
     ExpertMasterPrepareBinding,
     launch_expert_master_prepare,
 )
 from dion.kernels.expert_master_prepare.compile import (
+    DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
     prewarm_expert_master_prepare,
 )
 from dion.kernels.expert_master_prepare.schedule import (
     ExpertMasterPrepareSchedule,
+    compile_expert_master_prepare_schedule,
 )
 from dion.matrix_layout import (
     LocalCompleteExpertMasterRoute,
@@ -261,3 +264,84 @@ def test_a4_pointer_binding_rebinds_without_stale_layer_storage() -> None:
             output.cpu().view(torch.int16),
             expected_output.view(torch.int16),
         )
+
+
+def test_a5_zero_useful_row_launch_skips_binding_and_compilation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = require_sm100()
+    empty = torch.empty((0,), dtype=torch.int64)
+    schedule = compile_expert_master_prepare_schedule(
+        source_rows_by_layer=(empty,),
+        destination_rows_by_layer=(empty,),
+        local_row_count=0,
+        local_columns=128,
+        destination_row_count=0,
+        config=DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
+    ).to(device)
+    gradient = torch.randn((128, 128), dtype=torch.bfloat16, device=device)
+    momentum = torch.randn_like(gradient)
+    original_momentum = momentum.clone()
+    output = torch.empty((0,), dtype=torch.bfloat16, device=device)
+    binding = ExpertMasterPrepareBinding(1, device)
+
+    def fail_if_called(*args: object, **kwargs: object) -> None:
+        pytest.fail("zero-work launch reached pointer binding or compilation")
+
+    monkeypatch.setattr(ExpertMasterPrepareBinding, "bind", fail_if_called)
+    monkeypatch.setattr(
+        prepare_api,
+        "get_compiled_expert_master_prepare",
+        fail_if_called,
+    )
+
+    returned_binding = launch_expert_master_prepare(
+        [gradient],
+        [momentum],
+        output,
+        schedule,
+        momentum_coefficient=0.95,
+        nesterov=True,
+        binding=binding,
+    )
+
+    assert returned_binding is binding
+    assert torch.equal(momentum, original_momentum)
+
+
+def test_a6_useful_prefix_launch_does_not_touch_tail_padding() -> None:
+    device = require_sm100()
+    rows, physical_rows, columns = 128, 256, 128
+    destination = torch.arange(rows, dtype=torch.int64)
+    schedule = compile_schedule(
+        (destination,),
+        local_columns=columns,
+    ).to(device)
+    gradient = torch.full(
+        (physical_rows, columns),
+        17,
+        dtype=torch.bfloat16,
+        device=device,
+    )
+    gradient[:rows].fill_(1)
+    momentum = torch.full_like(gradient, -7)
+    momentum[:rows].zero_()
+    output = torch.empty(
+        (rows, columns),
+        dtype=torch.bfloat16,
+        device=device,
+    )
+
+    launch_expert_master_prepare(
+        [gradient],
+        [momentum],
+        output,
+        schedule,
+        momentum_coefficient=0.0,
+        nesterov=False,
+        binding=ExpertMasterPrepareBinding(1, device),
+    )
+
+    assert torch.all(momentum[:rows] == 1)
+    assert torch.all(output == 1)
+    assert torch.all(momentum[rows:] == -7)

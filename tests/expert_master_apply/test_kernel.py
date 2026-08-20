@@ -98,7 +98,7 @@ def _run_direct_layer(
         (1.0, 0.5, 1.0),
     ),
 )
-def test_k1_random_finite_arithmetic_is_bit_exact(
+def test_k1_random_finite_arithmetic_matches_within_one_bf16_ulp(
     cautious_wd: bool,
     base_lr: float,
     adjusted_lr: float,
@@ -134,7 +134,7 @@ def test_k1_random_finite_arithmetic_is_bit_exact(
         "rounding-above",
     ),
 )
-def test_k2_targeted_finite_regimes_are_bit_exact(
+def test_k2_targeted_finite_regimes_match_within_one_bf16_ulp(
     regime: str,
     cautious_wd: bool,
 ) -> None:
@@ -442,7 +442,9 @@ def test_k8_persistent_grid_and_partial_cta_tails_execute_once() -> None:
             dim=1,
         ).to(device)
         schedule = ExpertMasterPrepareSchedule(
+            local_row_count=tile_count * 32,
             local_columns=8,
+            destination_row_count=tile_count * 32,
             atom_rows=32,
             vector_elements=8,
             vectors_per_work_tile=config.vectors_per_work_tile,
@@ -464,7 +466,7 @@ def test_k8_persistent_grid_and_partial_cta_tails_execute_once() -> None:
         assert torch.equal(parameter.view(torch.int16), expected.view(torch.int16))
 
 
-def test_k9_eight_step_recurrence_is_bit_exact() -> None:
+def test_k9_eight_step_recurrence_stays_within_one_bf16_ulp() -> None:
     device = require_sm100()
     shape = (32, 128)
     destination = torch.arange(shape[0], dtype=torch.int64)

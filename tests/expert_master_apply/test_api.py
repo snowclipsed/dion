@@ -7,12 +7,19 @@ from dataclasses import replace
 import pytest
 import torch
 
+import dion.kernels.expert_master_apply.api as apply_api
 from dion.kernels.expert_master_apply.api import (
     ExpertMasterApplyBinding,
     launch_expert_master_apply,
 )
 from dion.kernels.expert_master_apply.compile import (
     prewarm_expert_master_apply,
+)
+from dion.kernels.expert_master_prepare.compile import (
+    DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
+)
+from dion.kernels.expert_master_prepare.schedule import (
+    compile_expert_master_prepare_schedule,
 )
 
 from .helpers import (
@@ -238,3 +245,82 @@ def test_a4_pointer_binding_rebinds_without_stale_layer_storage() -> None:
     for parameters, _, expected in launches:
         for actual, reference in zip(parameters, expected, strict=True):
             assert_bf16_within_ulp(actual.cpu(), reference)
+
+
+def test_a5_zero_useful_row_launch_skips_binding_and_compilation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = require_sm100()
+    empty = torch.empty((0,), dtype=torch.int64)
+    schedule = compile_expert_master_prepare_schedule(
+        source_rows_by_layer=(empty,),
+        destination_rows_by_layer=(empty,),
+        local_row_count=0,
+        local_columns=128,
+        destination_row_count=0,
+        config=DEFAULT_EXPERT_MASTER_PREPARE_CONFIG,
+    ).to(device)
+    parameter = torch.randn((128, 128), dtype=torch.bfloat16, device=device)
+    original_parameter = parameter.clone()
+    route_update = torch.empty((0,), dtype=torch.bfloat16, device=device)
+    binding = ExpertMasterApplyBinding(1, device)
+
+    def fail_if_called(*args: object, **kwargs: object) -> None:
+        pytest.fail("zero-work launch reached pointer binding or compilation")
+
+    monkeypatch.setattr(ExpertMasterApplyBinding, "bind", fail_if_called)
+    monkeypatch.setattr(
+        apply_api,
+        "get_compiled_expert_master_apply",
+        fail_if_called,
+    )
+
+    returned_binding = launch_expert_master_apply(
+        [parameter],
+        route_update,
+        schedule,
+        base_lr=0.01,
+        adjusted_lr=0.01,
+        weight_decay=0.1,
+        cautious_wd=False,
+        binding=binding,
+    )
+
+    assert returned_binding is binding
+    assert torch.equal(parameter, original_parameter)
+
+
+def test_a6_useful_prefix_launch_does_not_update_tail_padding() -> None:
+    device = require_sm100()
+    rows, physical_rows, columns = 128, 256, 128
+    destination = torch.arange(rows, dtype=torch.int64)
+    schedule = compile_schedule(
+        (destination,),
+        local_columns=columns,
+    ).to(device)
+    parameter = torch.full(
+        (physical_rows, columns),
+        -7,
+        dtype=torch.bfloat16,
+        device=device,
+    )
+    parameter[:rows].zero_()
+    route_update = torch.ones(
+        (rows, columns),
+        dtype=torch.bfloat16,
+        device=device,
+    )
+
+    launch_expert_master_apply(
+        [parameter],
+        route_update,
+        schedule,
+        base_lr=0.0,
+        adjusted_lr=1.0,
+        weight_decay=0.0,
+        cautious_wd=False,
+        binding=ExpertMasterApplyBinding(1, device),
+    )
+
+    assert torch.all(parameter[:rows] == -1)
+    assert torch.all(parameter[rows:] == -7)

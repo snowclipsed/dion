@@ -2,7 +2,7 @@
 
 This directory owns tests for Dion's fused `expert_master_prepare` kernel and
 its immediate schedule, compilation, and launch boundary. TorchTitan planner
-handover cases S9 and S10 live in
+handover cases S9, S10, and S13 live in
 `tests/unit_tests/distributed/mxfp8_fsdp/expert_master_prepare`.
 
 All CUDA cases require exactly one SM100-family GPU. EP and FSDP degrees are
@@ -44,6 +44,7 @@ run a collective. K11 is optional because it allocates slightly more than
 | S10 | TorchTitan | Rank boundaries and uneven owner | First/last rank for representative routed/shared FSDP128/256 plans; three matrices over FSDP4 | Exact schedules on boundary ranks; uneven ownership is `(1,1,1,0)` | Catches rank offsets and zero-owner behavior |
 | S11 | Dion | Invalid schedule rejection | Partial atoms, reordered atom rows, duplicate/missing or unaligned destinations, invalid source permutation, dtype/rank errors | Registration raises before compilation or launch | Protects the unchecked device hot path |
 | S12 | Dion | Flattened multilayer queue | Three layers with disjoint destinations | Queue has exact per-layer counts, ordered layer IDs, and complete packet coverage | Enforces the one-grid scheduler ABI |
+| S13 | Dion + TorchTitan | Padded useful-prefix schedules | Empty route plus shared `D={4096,4352,4608}, FSDP128` and a partially padded `128², FSDP2` shard | Useful prefixes have exact affine coverage; padding-only ranks compile an explicit empty queue | Keeps padding out of runtime descriptor interpretation and optimizer math |
 | C1 | Dion | Resource-bound compilation | Lower `(32 threads,1 packet,32 vectors,1 CTA/SM)`, default, upper `(1024,8,4096,1)`; Nesterov off/on | All six CuTeDSL specializations compile | Covers default and both resource extremes |
 | C2 | Dion | Invalid configuration | Invalid ABI/dtype/atom/vector/thread/ILP/occupancy/alignment/cluster/compiler settings | Every case raises during validation | Prevents unsupported code generation |
 | C3 | Dion | Lazy import | Fresh subprocess imports the package | CUDA remains uninitialized and CuTeDSL is not imported | Keeps ordinary Dion import lightweight |
@@ -62,3 +63,5 @@ run a collective. K11 is optional because it allocates slightly more than
 | A2 | Dion | Workspace alias rejection | Public boundary with `U` aliasing `G` or `M` | Raises an aliasing error | Output stores require distinct storage |
 | A3 | Dion | Current-stream behavior | Prewarmed kernel launched on a non-default PyTorch stream with event ordering | Result matches without device-wide synchronization | Verifies asynchronous optimizer integration |
 | A4 | Dion | Pointer rebinding | Three generations of `L=3` gradient/momentum allocations enqueued without an intermediate sync | Every generation updates only its own states and output exactly | Proves `zero_grad(set_to_none=True)` cannot leave stale addresses |
+| A5 | Dion | Padding-only launch | One physical padding slab and zero useful rows; pointer binding and compile lookup replaced by fail-fast sentinels | Launch returns the supplied binding without reaching either sentinel and leaves momentum exact | Proves padding-only FSDP ranks perform no pointer staging, compilation, or device launch |
+| A6 | Dion | Useful-prefix isolation | One useful and one padding slab | Only the useful momentum prefix/output changes; tail sentinels remain exact | Proves affine work never reads or writes tail padding |
